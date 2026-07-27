@@ -1,0 +1,4534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>个人工作台 · WorkBuddy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50:  '#effef5',
+          100: '#d6fce5',
+          200: '#b1f8cd',
+          300: '#7ff0ac',
+          400: '#47dd88',
+          500: '#22b864',
+          600: '#16944f',
+          700: '#147542',
+          800: '#155d38',
+          900: '#134d30',
+        },
+        sb: {
+          bg: '#1e293b',
+          hover: '#334155',
+          active: '#22b864',
+        }
+      }
+    }
+  }
+}
+</script>
+<style>
+* { -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #f8fafc;
+  color: #1e293b;
+  overscroll-behavior: none;
+}
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 2px; }
+
+.nav-item { transition: all 0.2s; }
+.nav-item:hover { background: #334155; }
+.nav-item.active { background: #22b864; }
+
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+}
+.card-sm {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+}
+
+.btn-primary {
+  background: #22b864;
+  color: white;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.15s;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover { background: #22b864; opacity: 0.9; }
+.btn-primary:active { transform: scale(0.97); }
+
+.btn-secondary {
+  background: white;
+  color: #22b864;
+  border: 1px solid #22b864;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.15s;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-secondary:hover { background: #effef5; }
+.btn-secondary:active { transform: scale(0.97); }
+
+.btn-ghost {
+  background: #f1f5f9;
+  color: #475569;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.15s;
+  font-size: 13px;
+  cursor: pointer;
+  border: none;
+}
+.btn-ghost:hover { background: #e2e8f0; }
+
+.btn-danger {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-danger:hover { background: #fecaca; }
+.btn-danger:active { transform: scale(0.97); }
+
+.input-field {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  color: #1e293b;
+}
+.input-field:focus { border-color: #22b864; box-shadow: 0 0 0 3px rgba(34,184,100,0.1); }
+.input-field::placeholder { color: #94a3b8; }
+
+.textarea-field {
+  width: 100%;
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  outline: none;
+  color: #1e293b;
+  min-height: 80px;
+  resize: vertical;
+  font-family: inherit;
+}
+.textarea-field:focus { border-color: #22b864; box-shadow: 0 0 0 3px rgba(34,184,100,0.1); }
+
+.paste-tab {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.paste-tab:hover { color: #22b864; }
+.paste-tab.active { color: #22b864; border-bottom-color: #22b864; }
+@media (max-width: 640px) {
+  .paste-tab { padding: 6px 10px; font-size: 12px; }
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fade-in { animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.checkbox-custom {
+  width: 20px; height: 20px;
+  border: 2px solid #cbd5e1;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.checkbox-custom.checked { background: #22b864; border-color: #22b864; }
+.checkbox-custom.checked::after { content: '✓'; color: white; font-size: 13px; font-weight: bold; }
+
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 30;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.sidebar-overlay.show { opacity: 1; pointer-events: auto; }
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: #22b864;
+  border-radius: 2px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid #f1f5f9;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.15s;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+}
+.tab-btn.active { background: #22b864; color: white; border-color: #22b864; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  font-size: 12px;
+  color: #475569;
+  margin-right: 4px;
+  margin-bottom: 4px;
+}
+.chip.active { background: #22b864; color: white; }
+
+.progress-bar {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: #22b864;
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+.fade-in-scale { animation: fadeInScale 0.2s ease; }
+@keyframes fadeInScale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+@media (max-width: 768px) {
+  .desktop-sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+  .desktop-sidebar.mobile-open { transform: translateX(0); }
+  .mobile-header { display: flex !important; }
+  .main-content { margin-left: 0 !important; padding: 14px !important; padding-top: 80px !important; }
+  .paste-tab { padding: 8px 10px; font-size: 12px; flex: 1; text-align: center; }
+  .textarea-field { min-height: 120px; font-size: 16px !important; }
+  #modal .modal-body { padding: 14px !important; }
+  #modal .modal-content { width: 100% !important; max-height: 90vh !important; }
+  #pasteJsonInput, #pastePlainInput { min-height: 150px !important; font-size: 16px !important; -webkit-text-size-adjust: 100%; }
+  .btn-primary, .btn-secondary, .btn-ghost { min-height: 44px; font-size: 14px; }
+  #pasteJsonPreview table, #pastePlainPreview table { font-size: 11px; }
+  #pasteJsonPreview th, #pastePlainPreview th { font-size: 11px; }
+}
+@media (min-width: 769px) {
+  .mobile-header { display: none !important; }
+}
+
+.mobile-header {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  z-index: 20;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile header -->
+<div class="mobile-header">
+  <button id="sidebarToggle" class="p-2 -ml-2 text-slate-700">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="font-semibold text-slate-800" id="mobileTitle">工作台</div>
+  <div class="w-10"></div>
+</div>
+
+<!-- Sidebar overlay -->
+<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar" class="desktop-sidebar fixed top-0 left-0 h-screen w-60 flex flex-col" style="background:#1e293b; z-index:40;">
+  <div class="px-4 py-5 border-b border-white/10">
+    <div class="flex items-center gap-3 cursor-pointer group" onclick="openUserEditor()">
+      <div class="w-11 h-11 rounded-full bg-brand-500 flex items-center justify-center text-white font-bold text-lg" id="userAvatar">野</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-white font-semibold text-sm truncate" id="userName">野马</div>
+        <div class="text-slate-400 text-xs truncate" id="userSubtitle">专注外贸 · 每日精进</div>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" class="text-slate-500 group-hover:text-slate-300 transition"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </div>
+  </div>
+  
+  <nav class="flex-1 overflow-y-auto sidebar-scroll py-2" id="navList"></nav>
+  
+  <div class="px-3 py-3 border-t border-white/10 space-y-2">
+    <button onclick="openNavEditor()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-sb-hover transition text-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      管理导航菜单
+    </button>
+    <div id="storageStatusBox" class="p-2 rounded-lg" style="background:rgba(255,255,255,0.05)">
+      <div class="flex items-center gap-1.5 mb-2">
+        <div id="storageDot" style="width:6px;height:6px;border-radius:50%;background:#22b864"></div>
+        <span id="storageStatusText" class="text-xs text-slate-300">IndexedDB 已就绪</span>
+      </div>
+      <button onclick="openBackupCenter()" class="w-full py-1.5 rounded text-xs text-slate-300 hover:bg-sb-hover transition">
+        🗂️ 数据备份 / 回滚中心
+      </button>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="exportData()" class="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sb-hover transition text-xs">
+        <span>📤</span> 导出
+      </button>
+      <button onclick="document.getElementById('importFile').click()" class="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-sb-hover transition text-xs">
+        <span>📥</span> 导入
+      </button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</aside>
+
+<!-- Main content -->
+<main id="mainContent" class="main-content flex-1 min-h-screen overflow-y-auto" style="margin-left:240px; padding:24px;">
+</main>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(0,0,0,0.5)">
+  <div class="bg-white rounded-xl w-full max-w-md max-h-[90vh] overflow-hidden flex flex-col fade-in-scale">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="font-semibold text-slate-800" id="modalTitle">标题</h3>
+      <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl opacity-0 pointer-events-none transition-opacity z-50 text-sm"></div>
+
+<script>
+const DB_TABLES = {
+  USER: 'user_info',
+  NAV: 'nav_items',
+  PLAN_TASK: 'plan_task',
+  WORK: 'work_list',
+  WEIGHT: 'weight_records',
+  CALORIE: 'calorie_records',
+  HW_CHAIN: 'hardware_chain',
+  HW_NEWS: 'hardware_news',
+  HW_STUDY: 'hardware_study',
+  HW_DOC: 'hardware_docs',
+  WORD: 'word_list',
+  DAILY_MUST_DO: 'daily_must_do',
+  APP_META: 'app_meta',
+};
+
+const Store = {
+  KEYS: {
+    NAV: 'wb_nav_items',
+    USER: 'wb_user_info',
+    PLAN_TASK: 'planTask',
+    PLAN_CONTINUE: 'planContinue',
+    WORK: 'workList',
+    WEIGHT_GOAL: 'weightGoal',
+    WEIGHT_RECORDS: 'weightRecords',
+    CALORIE: 'calorieRecords',
+    CALORIE_DAY: 'calorieSelectDay',
+    HW_CHAIN: 'hardwareChain',
+    HW_NEWS: 'hardwareNews',
+    HW_STUDY: 'hardwareStudy',
+    HW_DOC: 'hardwareDoc',
+    WORD_LIST: 'wordList',
+    WORD_CLOCK: 'wordClock',
+    SLEEP: 'sleepRecords',
+    DAILY_MUST_DO: 'dailyMustDo',
+    DAILY_MUST_DO_RESET: 'dailyMustDoReset',
+  },
+  _pendingWrites: [],
+  get(key, defaultVal) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : defaultVal; }
+    catch { return defaultVal; }
+  },
+  set(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  },
+  remove(key) { localStorage.removeItem(key); },
+  getPendingCount() { return 0; },
+  /* 云同步已下线，_flushPending 保留为空操作以兼容旧调用 */
+  async _flushPending() {},
+  exportAll() {
+    const data = {};
+    Object.values(this.KEYS).forEach(k => { data[k] = this.get(k, null); });
+    return JSON.stringify(data, null, 2);
+  },
+  importAll(jsonStr) {
+    try {
+      const data = JSON.parse(jsonStr);
+      let count = 0;
+      Object.entries(data).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) {
+          localStorage.setItem(k, JSON.stringify(v));
+          count++;
+        }
+      });
+      return { success: true, count };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  },
+  clearAll() {
+    Object.values(this.KEYS).forEach(k => localStorage.removeItem(k));
+  },
+};
+
+/* ===== IDB：IndexedDB 主存储（业务数据） + LocalStorage 一键自动迁移 =====
+ * 设计要点：
+ * 1. 三张对象仓库互相独立：industry_phone / industry_clothes / daily_checkin
+ *    - industry_phone / industry_clothes：业务隔离的计划、知识库、工作台账、双语词库
+ *    - daily_checkin：通用每日打卡（每日任务/必做/睡眠/体重/热量/词汇打卡天数）
+ * 2. 每张仓库仅一条记录 id='main'，结构化保存该业务域的全部数据
+ * 3. 启动时若检测到 LocalStorage 仍有业务数据且未迁移标记，则一次性复制入库
+ * 4. UI 配置、基础开关仍保留在 LocalStorage（Store.KEYS.NAV / USER 等）
+ * 5. 业务数据写入时双写：LocalStorage 缓存（同步读兼容旧代码）+ IndexedDB 持久化
+ */
+const INDUSTRY_KEYS = {
+  PHONE: 'industry_phone',     // 手机硬件
+  CLOTHES: 'industry_clothes', // 穆斯林跨境服饰
+  DAILY: 'daily_checkin',      // 通用每日打卡（非业务）
+};
+const INDUSTRY_LABELS = {
+  industry_phone: '手机硬件',
+  industry_clothes: '穆斯林跨境服饰',
+  daily_checkin: '通用打卡',
+};
+
+const IDB = {
+  db: null,
+  ready: false,
+  DB_NAME: 'WorkBuddyDB',
+  DB_VERSION: 1,
+  STORES: ['industry_phone', 'industry_clothes', 'daily_checkin'],
+
+  init() {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          this.STORES.forEach(name => {
+            if (!db.objectStoreNames.contains(name)) {
+              db.createObjectStore(name, { keyPath: 'id' });
+            }
+          });
+        };
+        req.onsuccess = async (e) => {
+          this.db = e.target.result;
+          this.ready = true;
+          try { await this.migrateFromLocalStorage(); }
+          catch (err) { console.warn('IDB 迁移失败:', err.message); }
+          resolve();
+        };
+        req.onerror = () => { console.warn('IDB 打开失败，降级为 LocalStorage'); resolve(); };
+      } catch (e) { console.warn('IDB 不可用:', e.message); resolve(); }
+    });
+  },
+
+  _tx(storeName, mode) {
+    return this.db.transaction(storeName, mode).objectStore(storeName);
+  },
+
+  get(storeName, id = 'main') {
+    return new Promise((resolve) => {
+      if (!this.db) return resolve(null);
+      const req = this._tx(storeName, 'readonly').get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  },
+
+  put(storeName, data) {
+    return new Promise((resolve) => {
+      if (!this.db) return resolve(false);
+      const req = this._tx(storeName, 'readwrite').put(data);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+    });
+  },
+
+  clear(storeName) {
+    return new Promise((resolve) => {
+      if (!this.db) return resolve(false);
+      const req = this._tx(storeName, 'readwrite').clear();
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+    });
+  },
+
+  /* 一次性迁移：把 LocalStorage 中的业务数据复制到 IndexedDB 三张表 */
+  async migrateFromLocalStorage() {
+    const flag = localStorage.getItem('wb_idb_migrated');
+    if (flag === '1') return;
+
+    // 手机硬件业务：原有 HW_* / WORD_LIST / WORK 全部默认归类为 phone
+    const phoneData = {
+      id: 'main',
+      plans: [],
+      knowledge: {
+        chain: Store.get(Store.KEYS.HW_CHAIN, { up: [], mid: [], down: [] }),
+        news: Store.get(Store.KEYS.HW_NEWS, []),
+        study: Store.get(Store.KEYS.HW_STUDY, []),
+        docs: Store.get(Store.KEYS.HW_DOC, []),
+      },
+      workLog: Store.get(Store.KEYS.WORK, []),
+      vocab: Store.get(Store.KEYS.WORD_LIST, []),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // 穆斯林跨境服饰：全新业务，初始为空
+    const clothesData = {
+      id: 'main',
+      plans: [],
+      knowledge: { chain: { up: [], mid: [], down: [] }, news: [], study: [], docs: [] },
+      workLog: [],
+      vocab: [],
+      updatedAt: new Date().toISOString(),
+    };
+
+    // 通用打卡：每日任务 / 必做 / 睡眠 / 体重 / 热量 / 词汇打卡天数
+    const checkinData = {
+      id: 'main',
+      planTask: Store.get(Store.KEYS.PLAN_TASK, []),
+      mustDo: Store.get(Store.KEYS.DAILY_MUST_DO, []),
+      sleep: Store.get(Store.KEYS.SLEEP, []),
+      weight: {
+        goal: Store.get(Store.KEYS.WEIGHT_GOAL, { now: '', target: '' }),
+        records: Store.get(Store.KEYS.WEIGHT_RECORDS, []),
+      },
+      calorie: Store.get(Store.KEYS.CALORIE, {}),
+      wordClock: Store.get(Store.KEYS.WORD_CLOCK, []),
+      updatedAt: new Date().toISOString(),
+    };
+
+    await this.put('industry_phone', phoneData);
+    await this.put('industry_clothes', clothesData);
+    await this.put('daily_checkin', checkinData);
+    localStorage.setItem('wb_idb_migrated', '1');
+    console.log('[IDB] 存量数据已自动迁移入库');
+  },
+
+  /* 重置迁移标记（调试/重新迁移用） */
+  resetMigration() { localStorage.removeItem('wb_idb_migrated'); },
+};
+
+/* ===== StoreAsync：业务数据的异步读写包装（基于 IndexedDB） =====
+ * 业务隔离：每条知识库 / 工作 / 词汇 / 业务计划强制绑定 industry 字段
+ * daily_checkin 表存通用打卡数据，与业务无关
+ */
+const StoreAsync = {
+  /* ===== 知识库 ===== */
+  async getKnowledge(industry) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = await IDB.get(store, 'main');
+    return data?.knowledge || { chain: { up: [], mid: [], down: [] }, news: [], study: [], docs: [] };
+  },
+  async setKnowledge(industry, knowledge) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = (await IDB.get(store, 'main')) || { id: 'main', plans: [], knowledge: {}, workLog: [], vocab: [] };
+    data.knowledge = knowledge;
+    data.updatedAt = new Date().toISOString();
+    return IDB.put(store, data);
+  },
+  async getKnowledgeSection(industry, section) {
+    const k = await this.getKnowledge(industry);
+    if (section === 'chain') return k.chain || { up: [], mid: [], down: [] };
+    return k[section] || [];
+  },
+  async setKnowledgeSection(industry, section, value) {
+    const k = await this.getKnowledge(industry);
+    k[section] = value;
+    return this.setKnowledge(industry, k);
+  },
+
+  /* ===== 业务计划（plans） ===== */
+  async getPlans(industry) {
+    // 'daily' 表示通用打卡表中的每日任务
+    if (industry === 'daily') {
+      const d = await IDB.get('daily_checkin', 'main');
+      return d?.planTask || [];
+    }
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = await IDB.get(store, 'main');
+    return data?.plans || [];
+  },
+  async setPlans(industry, plans) {
+    if (industry === 'daily') {
+      const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+      d.planTask = plans;
+      d.updatedAt = new Date().toISOString();
+      return IDB.put('daily_checkin', d);
+    }
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = (await IDB.get(store, 'main')) || { id: 'main', knowledge: {}, workLog: [], vocab: [] };
+    data.plans = plans;
+    data.updatedAt = new Date().toISOString();
+    return IDB.put(store, data);
+  },
+
+  /* ===== 业务工作台账 ===== */
+  async getWorkLog(industry) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = await IDB.get(store, 'main');
+    return data?.workLog || [];
+  },
+  async setWorkLog(industry, workLog) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = (await IDB.get(store, 'main')) || { id: 'main', plans: [], knowledge: {}, vocab: [] };
+    data.workLog = workLog;
+    data.updatedAt = new Date().toISOString();
+    return IDB.put(store, data);
+  },
+
+  /* ===== 业务双语词库 ===== */
+  async getVocab(industry) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = await IDB.get(store, 'main');
+    return data?.vocab || [];
+  },
+  async setVocab(industry, vocab) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = (await IDB.get(store, 'main')) || { id: 'main', plans: [], knowledge: {}, workLog: [] };
+    data.vocab = vocab;
+    data.updatedAt = new Date().toISOString();
+    return IDB.put(store, data);
+  },
+
+  /* ===== 通用打卡：必做清单 ===== */
+  async getMustDo() {
+    const d = await IDB.get('daily_checkin', 'main');
+    return d?.mustDo || [];
+  },
+  async setMustDo(list) {
+    const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+    d.mustDo = list;
+    d.updatedAt = new Date().toISOString();
+    return IDB.put('daily_checkin', d);
+  },
+
+  /* ===== 通用打卡：睡眠/体重/热量 ===== */
+  async getSleep() { const d = await IDB.get('daily_checkin', 'main'); return d?.sleep || []; },
+  async setSleep(sleep) {
+    const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+    d.sleep = sleep; d.updatedAt = new Date().toISOString();
+    return IDB.put('daily_checkin', d);
+  },
+  async getWeight() {
+    const d = await IDB.get('daily_checkin', 'main');
+    return d?.weight || { goal: { now: '', target: '' }, records: [] };
+  },
+  async setWeight(weight) {
+    const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+    d.weight = weight; d.updatedAt = new Date().toISOString();
+    return IDB.put('daily_checkin', d);
+  },
+  async getCalorie() { const d = await IDB.get('daily_checkin', 'main'); return d?.calorie || {}; },
+  async setCalorie(calorie) {
+    const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+    d.calorie = calorie; d.updatedAt = new Date().toISOString();
+    return IDB.put('daily_checkin', d);
+  },
+  async getWordClock() { const d = await IDB.get('daily_checkin', 'main'); return d?.wordClock || []; },
+  async setWordClock(wordClock) {
+    const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+    d.wordClock = wordClock; d.updatedAt = new Date().toISOString();
+    return IDB.put('daily_checkin', d);
+  },
+
+  /* ===== 全量导出/导入（按业务表分别打包） ===== */
+  async exportIndustry(industry) {
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    const data = await IDB.get(store, 'main');
+    return {
+      _type: 'industry_backup',
+      _industry: industry,
+      _exportTime: new Date().toISOString(),
+      _version: '3.0',
+      data: data || { id: 'main', plans: [], knowledge: {}, workLog: [], vocab: [] },
+    };
+  },
+  async importIndustry(industry, json, mode = 'merge') {
+    if (!json || json._type !== 'industry_backup') throw new Error('文件格式不正确');
+    const store = industry === 'clothes' ? 'industry_clothes' : 'industry_phone';
+    if (mode === 'replace') {
+      const newData = { ...json.data, id: 'main', updatedAt: new Date().toISOString() };
+      return IDB.put(store, newData);
+    }
+    // merge：知识库数组拼接去重，其它字段保留本地
+    const local = (await IDB.get(store, 'main')) || { id: 'main', plans: [], knowledge: {}, workLog: [], vocab: [] };
+    const remote = json.data || {};
+    const merged = JSON.parse(JSON.stringify(local));
+    merged.knowledge = merged.knowledge || {};
+    remote.knowledge = remote.knowledge || {};
+    ['chain', 'news', 'study', 'docs'].forEach(sec => {
+      if (sec === 'chain') {
+        const lc = merged.knowledge.chain || { up: [], mid: [], down: [] };
+        const rc = remote.knowledge.chain || { up: [], mid: [], down: [] };
+        ['up', 'mid', 'down'].forEach(k => {
+          const ids = new Set((lc[k] || []).map(i => i.id));
+          (rc[k] || []).forEach(i => { if (!ids.has(i.id)) lc[k].unshift(i); });
+        });
+        merged.knowledge.chain = lc;
+      } else {
+        const localArr = merged.knowledge[sec] || [];
+        const remoteArr = remote.knowledge[sec] || [];
+        const ids = new Set(localArr.map(i => i.id));
+        remoteArr.forEach(i => { if (!ids.has(i.id)) localArr.unshift(i); });
+        merged.knowledge[sec] = localArr;
+      }
+    });
+    ['plans', 'workLog', 'vocab'].forEach(key => {
+      const localArr = merged[key] || [];
+      const remoteArr = remote[key] || [];
+      const ids = new Set(localArr.map(i => i.id));
+      remoteArr.forEach(i => { if (!ids.has(i.id)) localArr.unshift(i); });
+      merged[key] = localArr;
+    });
+    merged.updatedAt = new Date().toISOString();
+    return IDB.put(store, merged);
+  },
+};
+
+/* ===== 云端同步已下线（禁止 JSONBin / 飞书 / 三方 API / 自动爬虫） =====
+ * 原有 CloudStore 全部移除，仅保留：
+ * 1. IndexedDB 主存储 + LocalStorage UI 配置
+ * 2. 手动 JSON 文件导入导出
+ * 3. 业务表分库 JSON 备份/恢复/回滚
+ * CloudStore 保留为空 stub，防止旧代码引用报错
+ */
+const CloudStore = {
+  enabled: false, ready: false, syncing: false, online: navigator.onLine,
+  init() {},
+  statusText() { return { text: '本地存储', color: '#22b864', dot: '#22b864' }; },
+};
+
+/* ===== 模块重载 + 存储状态 UI ===== */
+function reloadCurrentModule() {
+  const m = getModules();
+  if (currentModule && typeof m[currentModule] === 'function') {
+    m[currentModule](document.getElementById('mainContent'));
+  }
+}
+
+/* 兼容旧调用，统一改为更新 IndexedDB 状态 */
+function updateCloudStatus() { updateStorageStatus(); }
+
+function updateStorageStatus() {
+  const dot = document.getElementById('storageDot');
+  const text = document.getElementById('storageStatusText');
+  if (dot) dot.style.background = IDB.ready ? '#22b864' : '#f59e0b';
+  if (text) text.textContent = IDB.ready ? 'IndexedDB 已就绪' : '正在初始化...';
+}
+
+/* ===== 数据备份 / 回滚中心（统一 JSON 备份/恢复/回滚） ===== */
+function openBackupCenter() {
+  showModal('🗂️ 数据备份 / 回滚中心', `
+    <div class="space-y-4 py-2 text-sm">
+      <div class="bg-blue-50 rounded-lg p-3 text-xs text-blue-700 leading-relaxed">
+        💡 <span class="font-semibold">说明：</span>所有数据已存入浏览器 IndexedDB，三张业务表互相独立。<br>
+        • 「手机硬件」「穆斯林跨境服饰」两张业务表可分别导出/导入/回滚<br>
+        • 「通用打卡」表存每日任务/必做/睡眠/体重/热量等非业务数据<br>
+        • 跨电脑迁移：导出 JSON → 在新设备导入即可
+      </div>
+
+      <div class="border border-slate-200 rounded-lg p-3">
+        <div class="font-semibold text-slate-700 mb-2">📦 手机硬件业务表</div>
+        <div class="text-xs text-slate-500 mb-3">产业链 / 行业资讯 / 学习打卡 / 文档 / 工作 / 词汇 / 业务计划</div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="exportIndustryData('phone')" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importIndustryData('phone')" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('industry_phone')" class="btn-secondary text-xs">📋 粘贴导入</button>
+          <button onclick="rollbackIndustryData('phone')" class="btn-ghost text-xs">⏪ 回滚导入</button>
+        </div>
+      </div>
+
+      <div class="border border-slate-200 rounded-lg p-3">
+        <div class="font-semibold text-slate-700 mb-2">📦 穆斯林跨境服饰业务表</div>
+        <div class="text-xs text-slate-500 mb-3">产业链 / 行业资讯 / 学习打卡 / 文档 / 工作 / 词汇 / 业务计划</div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="exportIndustryData('clothes')" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importIndustryData('clothes')" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('industry_clothes')" class="btn-secondary text-xs">📋 粘贴导入</button>
+          <button onclick="rollbackIndustryData('clothes')" class="btn-ghost text-xs">⏪ 回滚导入</button>
+        </div>
+      </div>
+
+      <div class="border border-slate-200 rounded-lg p-3">
+        <div class="font-semibold text-slate-700 mb-2">📦 通用打卡表</div>
+        <div class="text-xs text-slate-500 mb-3">每日任务 / 必做清单 / 睡眠 / 体重 / 热量 / 词汇打卡天数</div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="exportDailyCheckinData()" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importDailyCheckinData()" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('daily_checkin')" class="btn-secondary text-xs">📋 粘贴导入</button>
+        </div>
+      </div>
+
+      <div class="border border-amber-200 bg-amber-50 rounded-lg p-3">
+        <div class="font-semibold text-amber-700 mb-2">⚠️ 高级操作</div>
+        <div class="text-xs text-amber-700 mb-3">重新从 LocalStorage 迁移（适用于 IDB 数据丢失但 LocalStorage 仍存在的情况）</div>
+        <button onclick="remigrateFromLocalStorage()" class="btn-ghost text-xs">🔄 重新一键迁移</button>
+      </div>
+    </div>
+  `);
+}
+
+/* 业务表 JSON 导出 */
+async function exportIndustryData(industry) {
+  const json = await StoreAsync.exportIndustry(industry);
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const label = industry === 'clothes' ? 'muslim_clothes' : 'phone_hardware';
+  a.download = `workbuddy_${label}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 ${industry === 'clothes' ? '穆斯林跨境服饰' : '手机硬件'} 业务表已导出`);
+}
+
+/* 业务表 JSON 导入（合并模式） */
+function importIndustryData(industry) {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'industry_backup') { toast('❌ 文件格式不正确'); return; }
+        await StoreAsync.importIndustry(json._industry || industry, json, 'merge');
+        toast(`✅ 已合并导入 ${json._industry || industry} 业务表`);
+        reloadCurrentModule();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* 业务表回滚（替换模式 - 覆盖本地） */
+function rollbackIndustryData(industry) {
+  if (!confirm(`⚠️ 回滚将以 JSON 文件完全覆盖当前「${industry === 'clothes' ? '穆斯林跨境服饰' : '手机硬件'}」业务表数据，建议先导出备份。是否继续？`)) return;
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'industry_backup') { toast('❌ 文件格式不正确'); return; }
+        await StoreAsync.importIndustry(industry, json, 'replace');
+        toast(`⏪ 已回滚 ${industry === 'clothes' ? '穆斯林跨境服饰' : '手机硬件'} 业务表`);
+        reloadCurrentModule();
+      } catch (err) { toast('❌ 回滚失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* 通用打卡表 JSON 导出/导入 */
+async function exportDailyCheckinData() {
+  const data = await IDB.get('daily_checkin', 'main');
+  const json = {
+    _type: 'daily_checkin_backup',
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    data: data || { id: 'main' },
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_daily_checkin_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('📤 通用打卡表已导出');
+}
+
+function importDailyCheckinData() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'daily_checkin_backup') { toast('❌ 文件格式不正确'); return; }
+        const newData = { ...json.data, id: 'main', updatedAt: new Date().toISOString() };
+        await IDB.put('daily_checkin', newData);
+        toast('✅ 已导入通用打卡表');
+        reloadCurrentModule();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* 重新从 LocalStorage 迁移 */
+async function remigrateFromLocalStorage() {
+  if (!confirm('⚠️ 将重新读取 LocalStorage 中的存量数据并覆盖 IndexedDB 三张表，确认继续？')) return;
+  IDB.resetMigration();
+  await IDB.migrateFromLocalStorage();
+  toast('✅ 已重新迁移');
+  reloadCurrentModule();
+}
+
+/* 旧 JSONBin 云同步函数已全部下线（openCloudConfig / saveCloudConfig / disconnectCloud /
+ * cloudUpload / cloudDownload / importJSONToCloud / doImportToCloud / importSyncCloud）
+ * 替代方案：openBackupCenter() 统一本地 JSON 备份/导入/回滚 */
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 2000);
+}
+
+function exportData() {
+  exportDataJSON();
+}
+
+function importData(event) {
+  importDataJSON();
+}
+
+/* importSyncCloud 已下线（不再支持 JSONBin 云同步） */
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDateCN(dateStr) {
+  if (dateStr == null || dateStr === '') return '暂无日期';
+  if (typeof dateStr === 'string') {
+    if (dateStr.includes('年')) {
+      const m = dateStr.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+      if (m) return `${m[1]}年${parseInt(m[2])}月${parseInt(m[3])}日`;
+    }
+    if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      const m = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}年${parseInt(m[2])}月${parseInt(m[3])}日`;
+    }
+    if (/^\d{4}\/\d{1,2}\/\d{1,2}/.test(dateStr)) {
+      const m = dateStr.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+      if (m) return `${m[1]}年${parseInt(m[2])}月${parseInt(m[3])}日`;
+    }
+    if (dateStr.includes('T')) {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+    }
+    return dateStr;
+  }
+  if (dateStr instanceof Date) {
+    if (isNaN(dateStr.getTime())) return '暂无日期';
+    return `${dateStr.getFullYear()}年${dateStr.getMonth()+1}月${dateStr.getDate()}日`;
+  }
+  return '暂无日期';
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function weekDayCN(date) {
+  const names = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  return names[date.getDay()];
+}
+
+function getLunarDate(date) {
+  try {
+    const lunarInfo = [0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+      0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+      0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+      0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,
+      0x0c950,0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,
+      0x0a950,0x0b557,0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8];
+    const nStr1 = ['日','一','二','三','四','五','六','七','八','九','十'];
+    const nStr2 = ['初','十','廿','卅'];
+    const monthName = ['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+    let year = date.getFullYear();
+    let month = date.getMonth() + 1;
+    let day = date.getDate();
+    const lunarYear = year;
+    const baseDate = new Date(1900,0,31);
+    let offset = Math.floor((date - baseDate) / 86400000);
+    let i = 1, temp = 0, lunarMonth = 0, lunarDay = 0, isLeap = false;
+    while (i < 15 && offset > 0) {
+      temp = monthDays(lunarYear, i);
+      if (isLeap && i === leap(lunarYear) + 1) { isLeap = false; }
+      else if (isLeap || i > leap(lunarYear)) { offset -= temp; }
+      if (offset < 0) { offset += temp; --i; }
+      else { offset -= temp; }
+      if (offset === 0 && leap(lunarYear) > 0 && i === leap(lunarYear) + 1) { isLeap = true; }
+      ++i;
+    }
+    lunarMonth = i;
+    lunarDay = offset + 1;
+    const dayStr = lunarDay === 10 ? '初十' : lunarDay === 20 ? '二十' : lunarDay === 30 ? '三十' : nStr2[Math.floor(lunarDay/10)] + nStr1[lunarDay%10];
+    const monStr = (isLeap ? '闰' : '') + monthName[lunarMonth-1] + '月';
+    return `农历${monStr}${dayStr}`;
+  } catch(e) { return ''; }
+}
+function leap(y) { return lunarInfo[y-1900] & 0xf; }
+function monthDays(y, m) { return (lunarInfo[y-1900] & (0x10000 >> m)) ? 30 : 29; }
+
+const DEFAULT_NAV = [
+  { id: 'dashboard', icon: '📊', name: '工作台看板', module: 'dashboard' },
+  { id: 'daily', icon: '📅', name: '每日计划', module: 'daily' },
+  { id: 'mustdo', icon: '✅', name: '每日必做清单', module: 'mustdo' },
+  { id: 'work', icon: '💼', name: '工作内容', module: 'work' },
+  { id: 'weight', icon: '⚖️', name: '减肥计划', module: 'weight' },
+  { id: 'meal', icon: '🍽️', name: '三餐热量台账', module: 'meal' },
+  { id: 'learn', icon: '📚', name: '智能硬件销售学习', module: 'learn' },
+  { id: 'vocab', icon: '🌐', name: '外贸双语词库（英/西语）', module: 'vocab' },
+];
+
+let currentModule = 'daily';
+
+function getModules() {
+  return {
+    dashboard: renderDashboardModule,
+    daily: renderDailyModule,
+    mustdo: renderMustDoModule,
+    work: renderWorkModule,
+    weight: renderWeightModule,
+    meal: renderMealModule,
+    learn: renderLearnModule,
+    vocab: renderVocabModule,
+  };
+}
+
+const modulesProxy = new Proxy({}, {
+  get(target, key) {
+    const m = getModules();
+    return m[key];
+  }
+});
+
+function switchModule(moduleKey, name) {
+  currentModule = moduleKey;
+  renderNav();
+  document.getElementById('mobileTitle').textContent = name || '工作台';
+  const main = document.getElementById('mainContent');
+  main.classList.add('fade-in');
+  setTimeout(() => main.classList.remove('fade-in'), 300);
+  closeSidebarOnMobile();
+  
+  const renderer = getModules()[moduleKey];
+  if (renderer) {
+    main.innerHTML = '';
+    try {
+      const result = renderer(main);
+      if (result && typeof result.catch === 'function') {
+        result.catch(err => console.error(`模块 ${moduleKey} 渲染失败:`, err));
+      }
+    } catch (err) {
+      console.error(`模块 ${moduleKey} 渲染失败:`, err);
+    }
+  } else {
+    main.innerHTML = `<div class="card p-8 text-center text-slate-500">
+      <div class="text-4xl mb-3">📋</div>
+      <div class="font-semibold text-slate-700 mb-1">${escapeHtml(name)}</div>
+      <div class="text-sm">自定义模块 · 功能开发中</div>
+    </div>`;
+  }
+}
+
+function initNav() {
+  let nav = Store.get(Store.KEYS.NAV, null);
+  if (!nav) { nav = DEFAULT_NAV; Store.set(Store.KEYS.NAV, nav); }
+  renderNav();
+}
+
+function renderNav() {
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  const container = document.getElementById('navList');
+  container.innerHTML = '';
+  nav.forEach(item => {
+    const isActive = item.module === currentModule;
+    const el = document.createElement('div');
+    el.className = `nav-item ${isActive ? 'active' : ''} flex items-center gap-3 px-4 py-3 cursor-pointer text-slate-300 text-sm`;
+    if (isActive) el.classList.add('text-white','font-semibold');
+    el.dataset.module = item.module;
+    el.innerHTML = `<span class="text-base w-6 text-center">${item.icon}</span><span class="flex-1">${item.name}</span>`;
+    el.onclick = () => switchModule(item.module, item.name);
+    container.appendChild(el);
+  });
+}
+
+function openNavEditor() {
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  const body = `
+    <div class="space-y-3">
+      <div class="text-sm text-slate-500">新增菜单</div>
+      <div class="flex gap-2">
+        <input id="neIcon" class="input-field" style="font-size:20px; width:60px" placeholder="📌" value="📌">
+        <input id="neName" class="input-field flex-1" placeholder="菜单名称">
+      </div>
+      <button onclick="saveNavItem()" class="btn-primary w-full">添加菜单</button>
+    </div>
+    <div class="mt-5 pt-4 border-t border-slate-100">
+      <div class="section-title mb-0">当前菜单</div>
+      <div id="navListEdit" class="space-y-2 mt-3"></div>
+    </div>
+  `;
+  showModal('管理导航菜单', body);
+  renderNavEditorList();
+}
+
+function renderNavEditorList() {
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  const c = document.getElementById('navListEdit');
+  if (!c) return;
+  c.innerHTML = nav.map(item => `
+    <div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50">
+      <span class="text-lg">${item.icon}</span>
+      <span class="flex-1 text-sm text-slate-700">${item.name}</span>
+      <button onclick="editNavItem('${item.id}')" class="text-xs text-brand-600 hover:text-brand-700 px-2 py-1">编辑</button>
+      <button onclick="deleteNavItem('${item.id}')" class="text-xs text-red-500 hover:text-red-600 px-2 py-1">删除</button>
+    </div>
+  `).join('');
+}
+
+function saveNavItem() {
+  const icon = document.getElementById('neIcon').value || '📌';
+  const name = document.getElementById('neName').value.trim();
+  if (!name) { toast('请填写菜单名称'); return; }
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  nav.push({ id: uid(), icon, name, module: 'custom_' + uid() });
+  Store.set(Store.KEYS.NAV, nav);
+  renderNav();
+  renderNavEditorList();
+  document.getElementById('neName').value = '';
+  toast('已添加');
+}
+
+function editNavItem(id) {
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  const item = nav.find(n => n.id === id);
+  if (!item) return;
+  const body = `
+    <div class="space-y-3">
+      <div class="flex gap-2">
+        <input id="enIcon" class="input-field" style="font-size:20px; width:60px" value="${item.icon}">
+        <input id="enName" class="input-field flex-1" value="${escapeHtml(item.name)}">
+      </div>
+      <button onclick="updateNavItem('${id}')" class="btn-primary w-full">保存</button>
+    </div>
+  `;
+  showModal('编辑菜单', body);
+}
+
+function updateNavItem(id) {
+  const nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  const item = nav.find(n => n.id === id);
+  if (!item) return;
+  item.icon = document.getElementById('enIcon').value || item.icon;
+  item.name = document.getElementById('enName').value.trim() || item.name;
+  Store.set(Store.KEYS.NAV, nav);
+  renderNav();
+  closeModal();
+  toast('已更新');
+}
+
+function deleteNavItem(id) {
+  let nav = Store.get(Store.KEYS.NAV, DEFAULT_NAV);
+  nav = nav.filter(n => n.id !== id);
+  Store.set(Store.KEYS.NAV, nav);
+  renderNav();
+  renderNavEditorList();
+  toast('已删除');
+}
+
+function showModal(title, bodyHTML) {
+  const m = document.getElementById('modal');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHTML;
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+
+function closeModal() {
+  const m = document.getElementById('modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+function openSidebarOnMobile() {
+  const sb = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sb.classList.add('mobile-open');
+  overlay.classList.add('show');
+}
+
+function closeSidebarOnMobile() {
+  const sb = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sb.classList.remove('mobile-open');
+  overlay.classList.remove('show');
+}
+
+/* ===== 模块1：每日计划（已迁移到 IndexedDB 异步读写） ===== */
+async function renderDailyModule(container) {
+  try {
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+    const lunarStr = getLunarDate(today);
+    const weekStr = weekDayCN(today);
+    const todayKey = todayStr();
+
+    const tasks = await StoreAsync.getPlans('daily');
+    const todayTasks = tasks.filter(t => t.date === todayKey);
+    const completedCount = todayTasks.filter(t => t.status === 'done' || t.done === true).length;
+    const pendingCount = todayTasks.length - completedCount;
+    const totalCount = todayTasks.length;
+    const pct = totalCount > 0 ? Math.round(completedCount/totalCount*100) : 0;
+    const streak = await getStreak();
+
+    container.innerHTML = `
+      <div class="card p-5 md:p-6 mb-4">
+        <div class="text-xl md:text-2xl font-bold text-slate-800">${dateStr}</div>
+        <div class="text-sm text-slate-500 mt-1">${weekStr} · ${lunarStr}</div>
+      </div>
+
+      <div class="grid grid-cols-5 gap-2 mb-4">
+        <div class="stat-card" style="background:#effef5">
+          <div class="text-lg md:text-xl font-bold text-brand-600">🔥${streak}</div>
+          <div class="text-xs text-slate-500 mt-1">连续打卡</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-lg md:text-xl font-bold text-slate-700">${completedCount}/${totalCount}</div>
+          <div class="text-xs text-slate-500 mt-1">今日完成</div>
+        </div>
+        <div class="stat-card" style="background:#effef5">
+          <div class="text-lg md:text-xl font-bold text-brand-600">${completedCount}</div>
+          <div class="text-xs text-slate-500 mt-1">已完成</div>
+        </div>
+        <div class="stat-card" style="background:#fffbeb">
+          <div class="text-lg md:text-xl font-bold text-amber-600">${pendingCount}</div>
+          <div class="text-xs text-slate-500 mt-1">待办</div>
+        </div>
+        <div class="stat-card" style="background:#eff6ff">
+          <div class="text-lg md:text-xl font-bold text-blue-600">${pct}%</div>
+          <div class="text-xs text-slate-500 mt-1">完成率</div>
+        </div>
+      </div>
+
+      <div class="card p-5 md:p-6">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="section-title mb-0">今日任务</div>
+          <div class="flex gap-2">
+            <button onclick="exportPlansJSON()" class="btn-secondary text-xs">📤 导出 JSON</button>
+            <button onclick="importPlansJSON()" class="btn-secondary text-xs">📥 导入 JSON</button>
+            <button onclick="openPasteImport('plans')" class="btn-secondary text-xs">📋 粘贴导入</button>
+          </div>
+        </div>
+        <div class="flex gap-2 mb-3 flex-wrap">
+          <input id="taskInput" class="input-field flex-1 min-w-[150px]" placeholder="添加今日任务..." onkeypress="if(event.key==='Enter')addDailyTask()">
+          <select id="taskIndustry" class="input-field" style="max-width:120px">
+            <option value="general">通用</option>
+            <option value="phone">📱 手机硬件</option>
+            <option value="clothes">👗 穆斯林服饰</option>
+          </select>
+          <input id="taskDeadline" class="input-field" type="time" style="max-width:100px" title="截止时间">
+          <button onclick="addDailyTask()" class="btn-primary">添加</button>
+        </div>
+        <div id="todayTaskList" class="space-y-1"></div>
+      </div>
+    `;
+    renderTodayTasks();
+  } catch (err) { console.error('renderDailyModule error:', err); toast('加载失败：' + err.message); }
+}
+
+async function getStreak() {
+  const tasks = await StoreAsync.getPlans('daily');
+  if (!tasks.length) return 0;
+  const completedDates = new Set();
+  tasks.forEach(t => { if (t.status === 'done' || t.done === true) completedDates.add(t.date); });
+  const today = new Date(todayStr());
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const s = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (completedDates.has(s)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+const TASK_STATUS_LABELS = { todo: '待办', 'in-progress': '进行中', done: '已完成' };
+const TASK_STATUS_COLORS = {
+  todo: 'bg-slate-100 text-slate-600',
+  'in-progress': 'bg-blue-50 text-blue-600',
+  done: 'bg-green-50 text-green-600',
+};
+const TASK_STATUS_ORDER = ['todo', 'in-progress', 'done'];
+const INDUSTRY_BADGE = {
+  general: { label: '通用', class: 'bg-slate-100 text-slate-500' },
+  phone: { label: '📱 手机硬件', class: 'bg-purple-50 text-purple-600' },
+  clothes: { label: '👗 穆斯林服饰', class: 'bg-pink-50 text-pink-600' },
+};
+
+async function renderTodayTasks() {
+  try {
+    const todayKey = todayStr();
+    const tasks = await StoreAsync.getPlans('daily');
+    const todayTasks = tasks.filter(t => t.date === todayKey);
+    const c = document.getElementById('todayTaskList');
+    if (!c) return;
+
+    if (todayTasks.length === 0) {
+      c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无任务，开始规划你的一天吧！</div>';
+      return;
+    }
+
+    c.innerHTML = todayTasks.map(t => {
+      const status = t.status || (t.done ? 'done' : 'todo');
+      const indBadge = INDUSTRY_BADGE[t.industry || 'general'] || INDUSTRY_BADGE.general;
+      const deadline = t.deadline ? `<span class="text-xs text-amber-600 ml-1">⏰${t.deadline}</span>` : '';
+      return `
+        <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 group">
+          <div class="checkbox-custom ${status==='done' ? 'checked' : ''}" onclick="cycleTaskStatus('${t.id}')"></div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="${t.done || status==='done' ? 'line-through text-slate-400' : 'text-slate-700'} text-sm md:text-base">${escapeHtml(t.text)}</span>
+              <span class="tag ${TASK_STATUS_COLORS[status]} text-xs">${TASK_STATUS_LABELS[status]}</span>
+              <span class="tag ${indBadge.class} text-xs">${indBadge.label}</span>
+              ${deadline}
+            </div>
+          </div>
+          <button onclick="deleteTask('${t.id}')" class="btn-danger opacity-0 group-hover:opacity-100">删除</button>
+        </div>
+      `;
+    }).join('');
+  } catch (err) { console.error('renderTodayTasks error:', err); }
+}
+
+async function addDailyTask() {
+  try {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (!text) { toast('请输入任务内容'); return; }
+    const industry = document.getElementById('taskIndustry')?.value || 'general';
+    const deadline = document.getElementById('taskDeadline')?.value || '';
+    const tasks = await StoreAsync.getPlans('daily');
+    const now = new Date().toISOString();
+    tasks.push({
+      id: uid(),
+      text,
+      date: todayStr(),
+      status: 'todo',
+      industry,
+      deadline,
+      createdAt: now,
+      history: [{ op: 'create', time: now, text }],
+    });
+    await StoreAsync.setPlans('daily', tasks);
+    input.value = '';
+    renderDailyModule(document.getElementById('mainContent'));
+    toast('✅ 已添加任务');
+  } catch (err) { toast('❌ 添加失败：' + err.message); }
+}
+
+async function cycleTaskStatus(id) {
+  try {
+    const tasks = await StoreAsync.getPlans('daily');
+    const t = tasks.find(x => x.id === id);
+    if (!t) return;
+    const curStatus = t.status || 'todo';
+    const nextIdx = (TASK_STATUS_ORDER.indexOf(curStatus) + 1) % TASK_STATUS_ORDER.length;
+    const newStatus = TASK_STATUS_ORDER[nextIdx];
+    const now = new Date().toISOString();
+    t.status = newStatus;
+    t.done = newStatus === 'done';
+    if (!t.history) t.history = [];
+    t.history.push({ op: 'status', from: curStatus, to: newStatus, time: now });
+    await StoreAsync.setPlans('daily', tasks);
+    renderDailyModule(document.getElementById('mainContent'));
+  } catch (err) { toast('❌ 状态更新失败：' + err.message); }
+}
+
+async function deleteTask(id) {
+  try {
+    let tasks = await StoreAsync.getPlans('daily');
+    tasks = tasks.filter(t => t.id !== id);
+    await StoreAsync.setPlans('daily', tasks);
+    renderDailyModule(document.getElementById('mainContent'));
+  } catch (err) { toast('❌ 删除失败：' + err.message); }
+}
+
+/* 计划任务 JSON 导出/导入 */
+async function exportPlansJSON() {
+  const tasks = await StoreAsync.getPlans('daily');
+  const json = {
+    _type: 'plans_backup',
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    items: tasks,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_plans_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 已导出 ${tasks.length} 条计划任务`);
+}
+
+function importPlansJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'plans_backup' || !Array.isArray(json.items)) { toast('❌ 文件格式不正确'); return; }
+        if (!confirm(`📥 将导入 ${json.items.length} 条计划任务（合并模式，去重保留旧数据），确认继续？`)) return;
+        const existing = await StoreAsync.getPlans('daily');
+        const ids = new Set(existing.map(i => i.id));
+        let added = 0;
+        json.items.forEach(item => {
+          if (ids.has(item.id)) return;
+          ids.add(item.id);
+          existing.unshift(item);
+          added++;
+        });
+        await StoreAsync.setPlans('daily', existing);
+        toast(`✅ 已合并导入 ${added} 条计划任务`);
+        renderDailyModule(document.getElementById('mainContent'));
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* ===== 模块1.5：每日必做清单 ===== */
+const MUST_DO_PRESET = [
+  '跟进 Hans、Tilla、Caroline、Don 等海外客户，整理往来邮件备忘',
+  '核对 DHL / 顺丰 / 跨越物流单号，更新样品寄送进度',
+  '整理 NCC、MSDS、UN38.3 等产品认证资料、彩盒文件归档',
+  '整理当日外贸台账，把跟进内容录入工作内容模块',
+  '完成 30 分钟智能硬件学习（元器件、SMT、机型参数、供应链）',
+  '背诵 5 组硬件外贸中英西三语词汇，完成语言学习打卡',
+  '电脑批量整理手机渲染图、业务表格，归类本地文件夹',
+  '收尾复盘全天事项，记录第二天优先待办',
+];
+
+async function ensureMustDoInit() {
+  const today = todayStr();
+  const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+  if (d.mustDoInitDate === today && d.mustDo) return;
+  let list = d.mustDo;
+  if (!list) {
+    list = MUST_DO_PRESET.map(text => ({
+      uid: uid(),
+      content: text,
+      task_type: 'repeat',
+      is_finish: false,
+      create_date: today,
+    }));
+    d.mustDo = list;
+  } else {
+    let changed = false;
+    list.forEach(item => {
+      if (item.task_type === 'repeat' && item.is_finish) {
+        item.is_finish = false;
+        changed = true;
+      }
+    });
+    if (changed) d.mustDo = list;
+  }
+  d.mustDoInitDate = today;
+  d.updatedAt = new Date().toISOString();
+  await IDB.put('daily_checkin', d);
+}
+
+async function getMustDoList() {
+  await ensureMustDoInit();
+  const today = todayStr();
+  const all = await StoreAsync.getMustDo();
+  return all.filter(item => {
+    if (item.task_type === 'repeat') return true;
+    return item.create_date === today;
+  });
+}
+
+async function saveMustDoList(list) {
+  await StoreAsync.setMustDo(list);
+}
+
+async function renderMustDoModule(container) {
+  try {
+  await ensureMustDoInit();
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const weekStr = weekDayCN(today);
+  const lunarStr = getLunarDate(today);
+  
+  const list = await getMustDoList();
+  const totalCount = list.length;
+  const completedCount = list.filter(t => t.is_finish).length;
+  const pendingCount = totalCount - completedCount;
+  const pct = totalCount > 0 ? Math.round(completedCount/totalCount*100) : 0;
+  const streak = await getMustDoStreak();
+  
+  container.innerHTML = `
+    <div class="card p-5 md:p-6 mb-4">
+      <div class="text-xl md:text-2xl font-bold text-slate-800">${dateStr}</div>
+      <div class="text-sm text-slate-500 mt-1">${weekStr} · ${lunarStr}</div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-2 mb-4">
+      <div class="stat-card" style="background:#fff">
+        <div class="text-lg md:text-xl font-bold text-slate-700">${totalCount}</div>
+        <div class="text-xs text-slate-500 mt-1">今日总条数</div>
+      </div>
+      <div class="stat-card" style="background:#effef5">
+        <div class="text-lg md:text-xl font-bold text-brand-600">${completedCount}</div>
+        <div class="text-xs text-slate-500 mt-1">已完成</div>
+      </div>
+      <div class="stat-card" style="background:#fffbeb">
+        <div class="text-lg md:text-xl font-bold text-amber-600">${pendingCount}</div>
+        <div class="text-xs text-slate-500 mt-1">待办</div>
+      </div>
+      <div class="stat-card" style="background:#eff6ff">
+        <div class="text-lg md:text-xl font-bold text-blue-600">${pct}%</div>
+        <div class="text-xs text-slate-500 mt-1">完成率</div>
+      </div>
+      <div class="stat-card" style="background:#effef5">
+        <div class="text-lg md:text-xl font-bold text-brand-600">🔥${streak}</div>
+        <div class="text-xs text-slate-500 mt-1">连续打卡</div>
+      </div>
+    </div>
+
+    <div class="card p-4 md:p-6 mb-4">
+      <div class="section-title mb-3">新增必做事项</div>
+      <div class="flex flex-col md:flex-row gap-2">
+        <input id="mustDoInput" class="input-field flex-1" placeholder="输入必做事项内容..." onkeypress="if(event.key==='Enter')addMustDoItem()">
+        <select id="mustDoType" class="input-field md:w-36" style="padding:9px 12px">
+          <option value="repeat">长期重复</option>
+          <option value="temp">单日临时</option>
+        </select>
+        <button onclick="addMustDoItem()" class="btn-primary whitespace-nowrap">+ 新增</button>
+      </div>
+    </div>
+
+    <div class="card p-4 md:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="section-title mb-0">必做清单</div>
+        <div class="text-xs text-slate-400">勾选完成后零点自动重置</div>
+      </div>
+      <div id="mustDoList" class="space-y-1"></div>
+    </div>
+  `;
+  renderMustDoList();
+  } catch (err) { console.error('renderMustDoModule error:', err); toast('加载失败：' + err.message); }
+}
+
+async function getMustDoStreak() {
+  const list = await StoreAsync.getMustDo();
+  if (!list.length) return 0;
+  const completedDates = new Set();
+  list.forEach(t => { if (t.is_finish) completedDates.add(t.create_date); });
+  const today = new Date(todayStr());
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const s = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (completedDates.has(s)) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+async function renderMustDoList() {
+  const list = await getMustDoList();
+  const c = document.getElementById('mustDoList');
+  if (!c) return;
+  
+  if (list.length === 0) {
+    c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无每日必做事项，添加日常固定任务吧</div>';
+    return;
+  }
+  
+  c.innerHTML = list.map(item => {
+    const typeLabel = item.task_type === 'repeat' 
+      ? '<span class="tag" style="background:#effef5;color:#16944f">长期</span>'
+      : '<span class="tag" style="background:#eff6ff;color:#2563eb">临时</span>';
+    return `
+      <div class="flex items-center gap-2 md:gap-3 p-3 rounded-lg hover:bg-slate-50 group">
+        <div class="checkbox-custom ${item.is_finish ? 'checked' : ''}" onclick="toggleMustDo('${item.uid}')"></div>
+        <div class="flex-1 min-w-0 ${item.is_finish ? 'line-through text-slate-400' : 'text-slate-700'} text-sm md:text-base truncate">${escapeHtml(item.content)}</div>
+        ${typeLabel}
+        <button onclick="editMustDo('${item.uid}')" class="btn-ghost opacity-60 group-hover:opacity-100" style="padding:4px 10px;font-size:12px">编辑</button>
+        <button onclick="deleteMustDo('${item.uid}')" class="btn-danger">删除</button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function addMustDoItem() {
+  const input = document.getElementById('mustDoInput');
+  const typeSel = document.getElementById('mustDoType');
+  const text = input.value.trim();
+  if (!text) { toast('请输入必做事项内容'); return; }
+  
+  const all = await StoreAsync.getMustDo();
+  all.push({
+    uid: uid(),
+    content: text,
+    task_type: typeSel.value,
+    is_finish: false,
+    create_date: todayStr(),
+  });
+  await saveMustDoList(all);
+  input.value = '';
+  renderMustDoModule(document.getElementById('mainContent'));
+  toast('✅ 已添加到必做清单');
+}
+
+async function toggleMustDo(itemUid) {
+  const all = await StoreAsync.getMustDo();
+  const item = all.find(t => t.uid === itemUid);
+  if (!item) return;
+  item.is_finish = !item.is_finish;
+  await saveMustDoList(all);
+  renderMustDoModule(document.getElementById('mainContent'));
+}
+
+async function deleteMustDo(itemUid) {
+  const all = await StoreAsync.getMustDo();
+  const idx = all.findIndex(t => t.uid === itemUid);
+  if (idx === -1) return;
+  all.splice(idx, 1);
+  await saveMustDoList(all);
+  renderMustDoModule(document.getElementById('mainContent'));
+  toast('🗑️ 已删除');
+}
+
+async function editMustDo(itemUid) {
+  const all = await StoreAsync.getMustDo();
+  const item = all.find(t => t.uid === itemUid);
+  if (!item) return;
+  
+  showModal('编辑必做事项', `
+    <div class="space-y-4 py-2">
+      <div>
+        <label class="text-sm text-slate-600 block mb-1">事项内容</label>
+        <input id="editContent" class="input-field" value="${escapeHtml(item.content)}" maxlength="200">
+      </div>
+      <div>
+        <label class="text-sm text-slate-600 block mb-1">任务类型</label>
+        <select id="editType" class="input-field">
+          <option value="repeat" ${item.task_type==='repeat'?'selected':''}>长期重复</option>
+          <option value="temp" ${item.task_type==='temp'?'selected':''}>单日临时</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button onclick="saveMustDoEdit('${itemUid}')" class="btn-primary flex-1">保存修改</button>
+        <button onclick="closeModal()" class="btn-secondary">取消</button>
+      </div>
+    </div>
+  `);
+  setTimeout(() => { const el = document.getElementById('editContent'); if (el) el.focus(); }, 100);
+}
+
+async function saveMustDoEdit(itemUid) {
+  const content = document.getElementById('editContent').value.trim();
+  const type = document.getElementById('editType').value;
+  if (!content) { toast('内容不能为空'); return; }
+  
+  const all = await StoreAsync.getMustDo();
+  const item = all.find(t => t.uid === itemUid);
+  if (!item) return;
+  item.content = content;
+  item.task_type = type;
+  await saveMustDoList(all);
+  closeModal();
+  renderMustDoModule(document.getElementById('mainContent'));
+  toast('✅ 修改已保存');
+}
+
+/* ===== 模块2：工作内容 ===== */
+async function renderWorkModule(container) {
+  try {
+  container.innerHTML = `
+    <div class="card p-5 md:p-6 mb-4">
+      <div class="section-title mb-3">新增业务台账</div>
+      <div class="space-y-3">
+        <input id="wCustomer" class="input-field" placeholder="客户信息备忘">
+        <input id="wProject" class="input-field" placeholder="项目备注">
+        <input id="wFollow" class="input-field" placeholder="待跟进事项">
+        <input id="wSample" class="input-field" placeholder="样品进度记录">
+        <button onclick="saveWork()" class="btn-primary w-full">保存台账</button>
+      </div>
+    </div>
+    <div class="card p-5 md:p-6">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <div class="section-title mb-0">业务台账列表</div>
+        <div class="flex gap-2">
+          <button onclick="exportWorkJSON()" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importWorkJSON()" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('work')" class="btn-secondary text-xs">📋 粘贴导入</button>
+        </div>
+      </div>
+      <div id="workList" class="space-y-3"></div>
+    </div>
+  `;
+  renderWorkList();
+  } catch (err) { console.error('renderWorkModule error:', err); }
+}
+
+async function saveWork() {
+  const customer = document.getElementById('wCustomer').value.trim();
+  const project = document.getElementById('wProject').value.trim();
+  const follow = document.getElementById('wFollow').value.trim();
+  const sample = document.getElementById('wSample').value.trim();
+  if (!customer && !project && !follow && !sample) { toast('请至少填写一项内容'); return; }
+  const list = await StoreAsync.getWorkLog(knowledgeIndustry);
+  list.unshift({ id: uid(), customer, project, follow, sample, done: false, date: todayStr() });
+  await StoreAsync.setWorkLog(knowledgeIndustry, list);
+  ['wCustomer','wProject','wFollow','wSample'].forEach(id => document.getElementById(id).value = '');
+  renderWorkList();
+  toast('已保存');
+}
+
+async function renderWorkList() {
+  const list = await StoreAsync.getWorkLog(knowledgeIndustry);
+  const c = document.getElementById('workList');
+  if (!c) return;
+  if (list.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无业务台账记录</div>'; return; }
+  c.innerHTML = list.map(item => `
+    <div class="card-sm p-4 border border-slate-100 ${item.done ? 'opacity-60' : ''}">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex-1 space-y-2 text-sm">
+          ${item.customer ? `<div><span class="text-slate-400 text-xs">客户：</span><span class="text-slate-700">${escapeHtml(item.customer)}</span></div>` : ''}
+          ${item.project ? `<div><span class="text-slate-400 text-xs">项目：</span><span class="text-slate-700">${escapeHtml(item.project)}</span></div>` : ''}
+          ${item.follow ? `<div><span class="text-slate-400 text-xs">跟进：</span><span class="text-slate-700">${escapeHtml(item.follow)}</span></div>` : ''}
+          ${item.sample ? `<div><span class="text-slate-400 text-xs">样品：</span><span class="text-slate-700">${escapeHtml(item.sample)}</span></div>` : ''}
+        </div>
+        <div class="flex flex-col items-end gap-2 flex-shrink-0">
+          <div class="text-xs text-slate-400">${formatDateCN(item.date)}</div>
+          <div class="flex items-center gap-2">
+            <div class="checkbox-custom ${item.done ? 'checked' : ''}" onclick="toggleWork('${item.id}')"></div>
+            <button onclick="deleteWork('${item.id}')" class="btn-danger">删除</button>
+          </div>
+        </div>
+      </div>
+      ${item.done ? '<div class="mt-2 text-xs text-brand-600 font-semibold">✅ 已办结</div>' : ''}
+    </div>
+  `).join('');
+}
+
+async function toggleWork(id) {
+  const list = await StoreAsync.getWorkLog(knowledgeIndustry);
+  const item = list.find(x => x.id === id);
+  if (item) { item.done = !item.done; await StoreAsync.setWorkLog(knowledgeIndustry, list); }
+  renderWorkList();
+}
+
+async function deleteWork(id) {
+  let list = await StoreAsync.getWorkLog(knowledgeIndustry);
+  list = list.filter(i => i.id !== id);
+  await StoreAsync.setWorkLog(knowledgeIndustry, list);
+  renderWorkList();
+}
+
+/* ===== 模块3：减肥计划 ===== */
+async function renderWeightModule(container) {
+  try {
+  const weightData = await StoreAsync.getWeight();
+  const goal = weightData?.goal || { now: '', target: '' };
+  const records = weightData?.records || [];
+  
+  container.innerHTML = `
+    <div class="card p-5 md:p-6 mb-4">
+      <div class="section-title mb-3">体重目标设置</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">当前体重 (kg)</label>
+          <input id="wNow" type="number" step="0.1" class="input-field" placeholder="如 65.5" value="${goal.now || ''}">
+        </div>
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">目标体重 (kg)</label>
+          <input id="wTarget" type="number" step="0.1" class="input-field" placeholder="如 60.0" value="${goal.target || ''}">
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="saveWeightGoal()" class="btn-primary flex-1">保存目标</button>
+        <button onclick="addWeightToday()" class="btn-primary flex-1">新增今日体重记录</button>
+      </div>
+    </div>
+
+    <div class="card p-5 md:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="section-title mb-0">体重历史记录</div>
+      </div>
+      <div id="weightList" class="space-y-2"></div>
+    </div>
+  `;
+  renderWeightList();
+  } catch (err) { console.error('renderWeightModule error:', err); }
+}
+
+async function saveWeightGoal() {
+  const now = document.getElementById('wNow').value;
+  const target = document.getElementById('wTarget').value;
+  const weightData = await StoreAsync.getWeight();
+  weightData.goal = { now, target };
+  await StoreAsync.setWeight(weightData);
+  toast('目标已保存');
+}
+
+async function addWeightToday() {
+  const now = document.getElementById('wNow').value;
+  if (!now) { toast('请先填写当前体重'); return; }
+  const weightData = await StoreAsync.getWeight();
+  weightData.records = weightData.records || [];
+  weightData.records.unshift({ id: uid(), weight: parseFloat(now), date: todayStr() });
+  await StoreAsync.setWeight(weightData);
+  toast('今日体重已记录');
+  renderWeightList();
+}
+
+async function renderWeightList() {
+  const weightData = await StoreAsync.getWeight();
+  const records = (weightData?.records || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+  const c = document.getElementById('weightList');
+  if (!c) return;
+  if (records.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无体重记录</div>'; return; }
+  c.innerHTML = records.map(r => `
+    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-brand-50 flex items-center justify-center text-brand-600 font-bold">⚖️</div>
+        <div>
+          <div class="text-sm font-semibold text-slate-700">${r.weight} kg</div>
+          <div class="text-xs text-slate-400">${formatDateCN(r.date)}</div>
+        </div>
+      </div>
+      <button onclick="deleteWeight('${r.id}')" class="btn-danger">删除</button>
+    </div>
+  `).join('');
+}
+
+async function deleteWeight(id) {
+  const weightData = await StoreAsync.getWeight();
+  weightData.records = (weightData.records || []).filter(r => r.id !== id);
+  await StoreAsync.setWeight(weightData);
+  renderWeightList();
+}
+
+/* ===== 模块4：三餐热量台账 ===== */
+async function renderMealModule(container) {
+  try {
+  const day = getCalorieDate();
+  const records = await StoreAsync.getCalorie();
+  const dayRecords = records[day] || [];
+  const totalCal = dayRecords.reduce((s, r) => s + (r.cal || 0), 0);
+  
+  container.innerHTML = `
+    <div class="card p-5 md:p-6 mb-4">
+      <div class="section-title mb-3">餐食录入</div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-500 block mb-1">用餐类型</label>
+          <select id="mMeal" class="input-field">
+            <option value="早餐">早餐</option>
+            <option value="午餐">午餐</option>
+            <option value="晚餐">晚餐</option>
+            <option value="加餐">加餐</option>
+          </select>
+        </div>
+        <input id="mName" class="input-field" placeholder="餐食名称">
+        <input id="mCal" type="number" class="input-field" placeholder="热量 (kcal)">
+        <button onclick="saveMeal()" class="btn-primary w-full">保存记录</button>
+      </div>
+    </div>
+
+    <div class="card p-5 md:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <button onclick="changeCalDay(-1)" class="btn-ghost">←</button>
+          <span class="font-semibold text-slate-700">${formatDateCN(day)}</span>
+          <button onclick="changeCalDay(1)" class="btn-ghost">→</button>
+          <button onclick="resetCalDay()" class="btn-ghost">今日</button>
+        </div>
+        <div class="text-sm">
+          <span class="text-slate-500">当日总热量：</span>
+          <span class="font-bold text-brand-600">${totalCal} kcal</span>
+        </div>
+      </div>
+      <div id="mealList" class="space-y-2"></div>
+    </div>
+  `;
+  renderMealList();
+  } catch (err) { console.error('renderMealModule error:', err); }
+}
+
+function getCalorieDate() {
+  let offset = parseInt(Store.get(Store.KEYS.CALORIE_DAY, '0'));
+  if (isNaN(offset)) offset = 0;
+  const base = new Date(todayStr());
+  base.setDate(base.getDate() + offset);
+  return `${base.getFullYear()}-${String(base.getMonth()+1).padStart(2,'0')}-${String(base.getDate()).padStart(2,'0')}`;
+}
+
+function changeCalDay(delta) {
+  let offset = parseInt(Store.get(Store.KEYS.CALORIE_DAY, '0'));
+  if (isNaN(offset)) offset = 0;
+  offset += delta;
+  Store.set(Store.KEYS.CALORIE_DAY, String(offset));
+  renderMealModule(document.getElementById('mainContent'));
+}
+function resetCalDay() { Store.set(Store.KEYS.CALORIE_DAY, '0'); renderMealModule(document.getElementById('mainContent')); }
+
+async function saveMeal() {
+  const meal = document.getElementById('mMeal').value;
+  const name = document.getElementById('mName').value.trim();
+  const cal = parseFloat(document.getElementById('mCal').value);
+  if (!name) { toast('请填写餐食名称'); return; }
+  if (!cal || cal <= 0) { toast('请填写有效热量'); return; }
+  const day = getCalorieDate();
+  const records = await StoreAsync.getCalorie();
+  if (!records[day]) records[day] = [];
+  records[day].push({ id: uid(), meal, name, cal, date: day });
+  await StoreAsync.setCalorie(records);
+  document.getElementById('mName').value = '';
+  document.getElementById('mCal').value = '';
+  renderMealModule(document.getElementById('mainContent'));
+  toast('已保存');
+}
+
+async function renderMealList() {
+  const day = getCalorieDate();
+  const records = await StoreAsync.getCalorie();
+  const dayRecords = records[day] || [];
+  const c = document.getElementById('mealList');
+  if (!c) return;
+  if (dayRecords.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">当日无三餐记录</div>'; return; }
+  
+  const mealIcons = { '早餐':'🌅', '午餐':'🍱', '晚餐':'🌙', '加餐':'🍎' };
+  c.innerHTML = dayRecords.map(r => `
+    <div class="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-orange-50 flex items-center justify-center text-lg">${mealIcons[r.meal] || '🍽️'}</div>
+        <div>
+          <div class="text-sm font-semibold text-slate-700">${escapeHtml(r.name)}</div>
+          <div class="text-xs text-slate-400">${r.meal} · ${r.cal} kcal</div>
+        </div>
+      </div>
+      <button onclick="deleteMeal('${r.id}')" class="btn-danger">删除</button>
+    </div>
+  `).join('');
+}
+
+async function deleteMeal(id) {
+  const day = getCalorieDate();
+  const records = await StoreAsync.getCalorie();
+  if (records[day]) {
+    records[day] = records[day].filter(r => r.id !== id);
+    await StoreAsync.setCalorie(records);
+  }
+  renderMealModule(document.getElementById('mainContent'));
+}
+
+/* ===== 模块5：行业知识库（按业务分类隔离） ===== */
+let learnTab = 'chain';
+/* 当前业务分类：'phone'（手机硬件） / 'clothes'（穆斯林跨境服饰）
+ * 存量 LocalStorage 数据迁移时已统一归入 industry_phone 表 */
+let knowledgeIndustry = 'phone';
+const KNOWLEDGE_INDUSTRY_LABELS = { phone: '手机硬件', clothes: '穆斯林跨境服饰' };
+
+async function renderLearnModule(container) {
+  try {
+  container.innerHTML = `
+    <div class="card p-4 mb-4">
+      <div class="flex items-center gap-2 mb-3 flex-wrap">
+        <span class="text-xs text-slate-500 mr-1">业务分类：</span>
+        <button class="tab-btn ${knowledgeIndustry==='phone'?'active':''}" onclick="switchKnowledgeIndustry('phone')">📱 手机硬件</button>
+        <button class="tab-btn ${knowledgeIndustry==='clothes'?'active':''}" onclick="switchKnowledgeIndustry('clothes')">👗 穆斯林跨境服饰</button>
+        <span class="ml-auto text-xs text-slate-400">当前：${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]} 知识库</span>
+      </div>
+      <div class="flex gap-2 flex-wrap border-t border-slate-100 pt-3">
+        <button class="tab-btn ${learnTab==='chain'?'active':''}" onclick="switchLearnTab('chain')">产业链知识库</button>
+        <button class="tab-btn ${learnTab==='news'?'active':''}" onclick="switchLearnTab('news')">行业资讯</button>
+        <button class="tab-btn ${learnTab==='study'?'active':''}" onclick="switchLearnTab('study')">学习打卡</button>
+        <button class="tab-btn ${learnTab==='doc'?'active':''}" onclick="switchLearnTab('doc')">文档备忘</button>
+      </div>
+    </div>
+    <div id="learnContent"></div>
+  `;
+  renderLearnContent();
+  } catch (err) { console.error('renderLearnModule error:', err); }
+}
+
+async function switchKnowledgeIndustry(ind) {
+  knowledgeIndustry = ind;
+  await renderLearnModule(document.getElementById('mainContent'));
+}
+
+async function switchLearnTab(tab) { learnTab = tab; await renderLearnModule(document.getElementById('mainContent')); }
+
+function renderLearnContent() {
+  if (learnTab === 'chain') renderChain().catch(err => console.error('renderChain error:', err));
+  else if (learnTab === 'news') renderNews().catch(err => console.error('renderNews error:', err));
+  else if (learnTab === 'study') renderStudy().catch(err => console.error('renderStudy error:', err));
+  else if (learnTab === 'doc') renderDoc().catch(err => console.error('renderDoc error:', err));
+}
+
+async function renderChain() {
+  const chain = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+  const c = document.getElementById('learnContent');
+  if (!c) return;
+
+  const sections = [
+    { key: 'up', title: '上游元器件', color: '#eff6ff', icon: '🔧', placeholder: '如：芯片、传感器、显示屏、电池...' },
+    { key: 'mid', title: '中游研发制造', color: '#fef3c7', icon: '⚙️', placeholder: '如：SMT贴片、主板组装、整机制造...' },
+    { key: 'down', title: '下游客户&应用场景', color: '#effef5', icon: '🌍', placeholder: '如：海外客户、IoT、手机硬件场景...' },
+  ];
+
+  c.innerHTML = `
+    <div class="flex gap-2 mb-3 flex-wrap items-center">
+      <span class="text-xs text-slate-500">当前业务：${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]}</span>
+      <button onclick="exportChainJSON()" class="btn-secondary text-xs ml-auto">📤 导出 JSON</button>
+      <button onclick="importChainJSON()" class="btn-secondary text-xs">📥 导入 JSON</button>
+      <button onclick="openPasteImport('chain')" class="btn-secondary text-xs">📋 粘贴导入</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      ${sections.map(s => {
+        const items = chain[s.key] || [];
+        return `
+        <div class="card p-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-lg">${s.icon}</span>
+            <span class="font-semibold text-slate-700 text-sm">${s.title}</span>
+          </div>
+          <textarea id="chain_${s.key}" class="textarea-field mb-2" placeholder="${s.placeholder}"></textarea>
+          <button onclick="saveChainItem('${s.key}')" class="btn-primary w-full mb-3">保存</button>
+          <div class="space-y-1 max-h-48 overflow-y-auto">
+            ${items.length === 0 ? '<div class="text-xs text-slate-400 text-center py-4">暂无笔记</div>' :
+              items.map(item => `
+                <div class="p-2 rounded-lg bg-slate-50 group">
+                  <div class="text-sm text-slate-700">${escapeHtml(item.text)}</div>
+                  <div class="flex items-center justify-between mt-1">
+                    <span class="text-xs text-slate-400">${formatDateCN(item.date)}</span>
+                    <button onclick="deleteChainItem('${s.key}','${item.id}')" class="text-xs text-red-500 hover:text-red-600">删除</button>
+                  </div>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+async function saveChainItem(key) {
+  const text = document.getElementById('chain_' + key).value.trim();
+  if (!text) { toast('请输入内容'); return; }
+  const chain = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+  if (!chain[key]) chain[key] = [];
+  chain[key].unshift({ id: uid(), text, date: todayStr(), industry: knowledgeIndustry });
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'chain', chain);
+  renderChain();
+  toast('已保存');
+}
+
+async function deleteChainItem(key, id) {
+  const chain = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+  chain[key] = (chain[key] || []).filter(i => i.id !== id);
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'chain', chain);
+  renderChain();
+}
+
+/* 产业链 JSON 导出/导入 */
+async function exportChainJSON() {
+  const chain = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+  const json = {
+    _type: 'chain_backup',
+    _industry: knowledgeIndustry,
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    chain,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_chain_${knowledgeIndustry}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 ${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]} 产业链已导出`);
+}
+
+function importChainJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'chain_backup') { toast('❌ 文件格式不正确'); return; }
+        const local = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+        const remote = json.chain || { up: [], mid: [], down: [] };
+        const merged = { up: [...(local.up||[])], mid: [...(local.mid||[])], down: [...(local.down||[])] };
+        ['up', 'mid', 'down'].forEach(k => {
+          const ids = new Set(merged[k].map(i => i.id));
+          (remote[k] || []).forEach(i => { if (!ids.has(i.id)) merged[k].unshift({ ...i, industry: knowledgeIndustry }); });
+        });
+        await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'chain', merged);
+        toast(`✅ 已合并导入产业链 JSON`);
+        renderChain();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+async function renderNews() {
+  const news = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+  const c = document.getElementById('learnContent');
+  if (!c) return;
+
+  c.innerHTML = `
+    <div class="card p-5 mb-4">
+      <div class="flex gap-2 mb-3 flex-wrap">
+        <input id="newsSearch" class="input-field flex-1 min-w-[200px]" placeholder="搜索资讯...">
+        <button onclick="exportNewsJSON()" class="btn-secondary whitespace-nowrap text-xs">📤 导出 JSON</button>
+        <button onclick="importNewsJSON()" class="btn-secondary whitespace-nowrap text-xs">📥 导入 JSON</button>
+        <button onclick="openPasteImport('news')" class="btn-secondary whitespace-nowrap text-xs">📋 粘贴导入</button>
+        <button onclick="exportNewsHTML()" class="btn-secondary whitespace-nowrap text-xs">📰 导出HTML简报</button>
+        <button onclick="pushNewsToGitHub()" class="btn-secondary whitespace-nowrap text-xs">🌐 推送至GitHub</button>
+        <button onclick="openNewsFolder()" class="btn-secondary whitespace-nowrap text-xs">📂 打开资讯文件夹</button>
+      </div>
+      <div class="bg-blue-50 rounded-lg p-2 text-xs text-blue-700 mb-3">
+        💡 当前业务：${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]}；资讯由本地 Python 程序定时采集生成 JSON 文件，前端通过「📥 导入 JSON」或「📋 粘贴导入」批量录入，禁止前端联网抓取
+      </div>
+      <div class="border-t border-slate-100 pt-4">
+        <div class="section-title mb-3">手动新增资讯</div>
+        <div class="space-y-2">
+          <input id="nTitle" class="input-field" placeholder="资讯标题">
+          <select id="nTag" class="input-field">
+            <option value="供应链">供应链</option>
+            <option value="合规认证">合规认证</option>
+            <option value="物流">物流</option>
+            <option value="新品动态">新品动态</option>
+            <option value="外贸行情">外贸行情</option>
+            <option value="市场动态">市场动态</option>
+            <option value="海外政策">海外政策</option>
+          </select>
+          <textarea id="nDesc" class="textarea-field" placeholder="资讯摘要"></textarea>
+          <input id="nLink" class="input-field" placeholder="原文链接 (可选)">
+          <button onclick="saveNews()" class="btn-primary w-full">手动收藏</button>
+        </div>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="section-title mb-3">资讯列表</div>
+      <div id="newsList" class="space-y-2"></div>
+    </div>
+  `;
+  renderNewsList();
+  const searchEl = document.getElementById('newsSearch');
+  if (searchEl) searchEl.addEventListener('input', () => renderNewsList());
+}
+
+/* 资讯 JSON 导出/导入（按业务分类跨设备迁移） */
+async function exportNewsJSON() {
+  const news = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+  const json = {
+    _type: 'news_backup',
+    _industry: knowledgeIndustry,
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    items: news,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_news_${knowledgeIndustry}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 ${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]} 资讯已导出 ${news.length} 条`);
+}
+
+function importNewsJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'news_backup' || !Array.isArray(json.items)) { toast('❌ 文件格式不正确'); return; }
+
+        let targetIndustry = json._industry || knowledgeIndustry;
+        const fileName = file.name.toLowerCase();
+        if (fileName.includes('clothes')) {
+          targetIndustry = 'clothes';
+        } else if (fileName.includes('phone')) {
+          targetIndustry = 'phone';
+        }
+
+        if (!['phone', 'clothes'].includes(targetIndustry)) {
+          toast('❌ 无法识别文件所属行业，请检查文件名是否包含 phone 或 clothes');
+          return;
+        }
+
+        const existing = await StoreAsync.getKnowledgeSection(targetIndustry, 'news');
+        const titles = new Set(existing.map(n => n.title));
+        let added = 0;
+        json.items.forEach(item => {
+          if (!item.title || titles.has(item.title.trim())) return;
+          titles.add(item.title.trim());
+          existing.unshift({ ...item, id: item.id || uid(), industry: targetIndustry });
+          added++;
+        });
+        await StoreAsync.setKnowledgeSection(targetIndustry, 'news', existing);
+        toast(`✅ 已导入 ${added} 条资讯到 ${KNOWLEDGE_INDUSTRY_LABELS[targetIndustry]}`);
+        if (knowledgeIndustry === targetIndustry) {
+          renderNewsList();
+        }
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* 导出HTML简报：读取双业务资讯 → 生成独立静态HTML */
+async function exportNewsHTML() {
+  const newsPhone = await StoreAsync.getKnowledgeSection('phone', 'news');
+  const newsClothes = await StoreAsync.getKnowledgeSection('clothes', 'news');
+  const today = todayStr();
+
+  const TAG_META = {
+    '供应链':   { color: '#0ea5e9', cn: '供应链' },
+    '合规认证': { color: '#10b981', cn: '合规认证' },
+    '物流':     { color: '#f59e0b', cn: '物流' },
+    '新品动态': { color: '#ef4444', cn: '新品动态' },
+    '外贸行情': { color: '#8b5cf6', cn: '外贸行情' },
+  };
+  const FALLBACK_TAG_META = { '市场动态': { color: '#3b82f6', cn: '市场动态' }, '海外政策': { color: '#f97316', cn: '海外政策' } };
+
+  function tagMeta(tag) {
+    return TAG_META[tag] || FALLBACK_TAG_META[tag] || { color: '#64748b', cn: tag || '其他' };
+  }
+
+  function sourceRegion(item) {
+    const src = (item.source || '').toLowerCase();
+    const link = (item.link || '').toLowerCase();
+    const cnDomains = ['ifanr', 'ithome', 'mydrivers', 'cnbeta', 'pcmag', 'cifnews', 'fzthinking'];
+    for (const d of cnDomains) {
+      if (src.includes(d) || link.includes(d)) return '国内';
+    }
+    const overseasDomains = ['cnet', 'gsmarena', 'thenextweb', 'hijabstyle', 'halalexpo'];
+    for (const d of overseasDomains) {
+      if (src.includes(d) || link.includes(d)) return '海外';
+    }
+    return '';
+  }
+
+  function cardHTML(item) {
+    const meta = tagMeta(item.tag);
+    const dateStr = formatDateCN(item.date);
+    const region = sourceRegion(item);
+    const tag = item.tag || '外贸行情';
+    const linkHtml = item.link
+      ? `<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener" style="color:${meta.color};font-weight:500;text-decoration:none;">查看原文 →</a>`
+      : `<span style="color:#cbd5e1;cursor:not-allowed;">查看原文（无链接）</span>`;
+    const regionHtml = region ? `<span style="color:#94a3b8;font-size:11px;margin-left:8px;">[${region}]</span>` : '';
+    return `
+      <div class="news-card" data-tag="${tag}" style="background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:1px solid #f1f5f9;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="background:${meta.color};color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;letter-spacing:0.5px;">${meta.cn}</span>
+          <span style="color:#94a3b8;font-size:12px;">${dateStr}</span>
+        </div>
+        <div style="font-size:15px;font-weight:600;color:#1e293b;line-height:1.5;">${escapeHtml(item.title || '（无标题）')}</div>
+        <div style="font-size:13px;color:#475569;line-height:1.7;">${item.desc ? escapeHtml(item.desc) : '<span style=&quot;color:#cbd5e1;font-style:italic;&quot;">暂无摘要</span>'}</div>
+        <div style="margin-top:auto;padding-top:8px;border-top:1px solid #f1f5f9;font-size:12px;display:flex;justify-content:space-between;align-items:center;">
+          ${linkHtml}${regionHtml}
+        </div>
+      </div>`;
+  }
+
+  function sectionHTML(tag, items) {
+    const meta = tagMeta(tag);
+    if (!items || items.length === 0) {
+      return `
+        <div class="section" data-tag="${tag}" style="margin-bottom:32px;">
+          <h2 style="font-size:18px;font-weight:700;color:${meta.color};margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid ${meta.color};">${meta.cn}</h2>
+          <div style="text-align:center;color:#cbd5e1;padding:24px;font-size:13px;">暂无该分类资讯</div>
+        </div>`;
+    }
+    return `
+      <div class="section" data-tag="${tag}" style="margin-bottom:32px;">
+        <h2 style="font-size:18px;font-weight:700;color:${meta.color};margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid ${meta.color};">${meta.cn} <span style="font-size:13px;font-weight:400;color:#94a3b8;margin-left:6px;">(${items.length} 条)</span></h2>
+        <div class="grid">${items.map(cardHTML).join('')}</div>
+      </div>`;
+  }
+
+  function industryHTML(industry, items) {
+    const groups = {};
+    const allTags = Object.keys(TAG_META).concat(Object.keys(FALLBACK_TAG_META));
+    allTags.forEach(t => groups[t] = []);
+    (items || []).forEach(item => {
+      const t = item.tag || '外贸行情';
+      if (!groups[t]) groups[t] = [];
+      groups[t].push(item);
+    });
+    const orderedTags = allTags;
+    const sections = orderedTags.map(t => sectionHTML(t, groups[t] || [])).join('');
+    const totalCount = (items || []).length;
+    const industryName = industry === 'phone' ? '手机硬件' : '穆斯林服饰';
+    const wrapperClass = industry === 'phone' ? 'phone-content' : 'clothes-content';
+    return `
+      <div class="${wrapperClass}" data-industry="${industry}">
+        <div style="background:linear-gradient(135deg,${industry === 'phone' ? '#0ea5e9,#8b5cf6' : '#10b981,#f59e0b'});color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:28px;">
+          <div style="font-size:20px;font-weight:700;">${industryName}资讯简报</div>
+          <div style="font-size:13px;opacity:0.9;margin-top:4px;">共 ${totalCount} 条资讯 · 生成日期 ${today}</div>
+        </div>
+        ${totalCount === 0 ? '<div style="text-align:center;color:#94a3b8;padding:60px 20px;font-size:14px;">当前业务暂无资讯，请先导入 JSON 数据</div>' : sections}
+      </div>`;
+  }
+
+  function buildTagFiltersHTML() {
+    const tagBtns = Object.keys(TAG_META).map(t => {
+      const m = TAG_META[t];
+      return `<button class="tag-filter" data-tag="${t}" style="padding:4px 12px;border-radius:14px;border:1px solid ${m.color};background:#fff;color:${m.color};font-size:12px;cursor:pointer;font-weight:500;">${t}</button>`;
+    }).join('');
+    return tagBtns + `<button class="tag-filter tag-clear" data-tag="all" style="padding:4px 12px;border-radius:14px;border:1px solid #cbd5e1;background:#fff;color:#64748b;font-size:12px;cursor:pointer;">全部</button>`;
+  }
+
+  function buildExportHTML(defaultIndustry, phoneItems, clothesItems) {
+    const phoneHTML = industryHTML('phone', phoneItems);
+    const clothesHTML = industryHTML('clothes', clothesItems);
+    const tagFilters = buildTagFiltersHTML();
+    const phoneCount = (phoneItems || []).length;
+    const clothesCount = (clothesItems || []).length;
+    const totalCount = phoneCount + clothesCount;
+    const phoneVisible = defaultIndustry === 'phone' ? '' : 'style="display:none;"';
+    const clothesVisible = defaultIndustry === 'clothes' ? '' : 'style="display:none;"';
+    const phoneActive = defaultIndustry === 'phone' ? ' active' : '';
+    const clothesActive = defaultIndustry === 'clothes' ? ' active' : '';
+    const defaultIndustryName = defaultIndustry === 'phone' ? '手机硬件' : '穆斯林服饰';
+
+    return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行业简报 · ${defaultIndustryName} · ${today}</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+    background: #f8fafc;
+    color: #334155;
+    line-height: 1.6;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .news-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.10) !important; transform: translateY(-2px); }
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+    padding: 14px 24px; border-bottom: 1px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: -28px -24px 24px;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    padding: 8px 20px; border-radius: 20px; border: 1px solid #e2e8f0;
+    background: #fff; color: #64748b; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: all .2s;
+  }
+  .tab-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+  .tab-btn:hover:not(.active) { border-color: #1e293b; color: #1e293b; }
+  .title-area { text-align: center; }
+  .title-area h1 { font-size: 22px; color: #0f172a; font-weight: 700; }
+  .title-area .date { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .action-btns { display: flex; gap: 8px; }
+  .action-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1px solid #e2e8f0;
+    background: #fff; color: #475569; font-size: 12px; cursor: pointer;
+    transition: all .15s;
+  }
+  .action-btn:hover { background: #f1f5f9; color: #1e293b; }
+  .tag-bar { background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center; }
+  .tag-filter { font-family: inherit; }
+  .section { margin-bottom: 32px; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .container { padding: 16px 14px 40px; }
+    .toolbar { margin: -16px -14px 20px; padding: 10px 14px; }
+    .title-area h1 { font-size: 17px; }
+    .news-card { padding: 14px 16px !important; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .container { max-width: 100%; padding: 0; }
+    .toolbar { display: none !important; }
+    .tag-bar { display: none !important; }
+    .news-card { box-shadow: none !important; border: 1px solid #e2e8f0 !important; break-inside: avoid; }
+    .news-card:hover { transform: none !important; }
+    .grid { gap: 10px; }
+    .section { margin-bottom: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="title-area">
+    <h1>📊 行业资讯简报</h1>
+    <div class="date">${today} · 手机硬件 &amp; 穆斯林跨境服饰 · 共 ${totalCount} 条</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn${phoneActive}" data-industry="phone">📱 手机硬件</button>
+    <button class="tab-btn${clothesActive}" data-industry="clothes">👗 穆斯林服饰</button>
+  </div>
+  <div class="action-btns">
+    <button class="action-btn" data-action="copy">📋 复制全文</button>
+    <button class="action-btn" data-action="print">🖨️ 打印</button>
+  </div>
+</div>
+<div class="tag-bar">
+  <span style="font-size:12px;color:#64748b;margin-right:4px;">🏷️ 标签筛选：</span>
+  ${tagFilters}
+</div>
+<div class="container">
+  <div class="phone-content" data-industry="phone"${phoneVisible}>
+    ${phoneHTML}
+  </div>
+  <div class="clothes-content" data-industry="clothes"${clothesVisible}>
+    ${clothesHTML}
+  </div>
+</div>
+<script>
+(function(){
+  function switchIndustry(ind) {
+    var panels = document.querySelectorAll('.phone-content, .clothes-content');
+    for (var i = 0; i < panels.length; i++) {
+      panels[i].style.display = (panels[i].getAttribute('data-industry') === ind) ? '' : 'none';
+    }
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove('active');
+    }
+    var activeBtn = document.querySelector('.tab-btn[data-industry="' + ind + '"]');
+    if (activeBtn) activeBtn.classList.add('active');
+    var tagBtns = document.querySelectorAll('.tag-filter');
+    for (var k = 0; k < tagBtns.length; k++) {
+      tagBtns[k].style.background = '#fff';
+      tagBtns[k].style.color = '#64748b';
+      tagBtns[k].style.fontWeight = '500';
+    }
+    setTimeout(function(){ window.scrollTo(0, 0); }, 50);
+  }
+
+  function filterByTag(tag, btn) {
+    var panels = document.querySelectorAll('.phone-content, .clothes-content');
+    var activePanel = null;
+    for (var p = 0; p < panels.length; p++) {
+      if (panels[p].style.display !== 'none') { activePanel = panels[p]; break; }
+    }
+    if (!activePanel) return;
+    var cards = activePanel.querySelectorAll('.news-card');
+    for (var i = 0; i < cards.length; i++) {
+      var cardTag = cards[i].getAttribute('data-tag');
+      if (tag === 'all' || cardTag === tag) {
+        cards[i].style.display = '';
+      } else {
+        cards[i].style.display = 'none';
+      }
+    }
+    var tagBtns = document.querySelectorAll('.tag-filter');
+    for (var j = 0; j < tagBtns.length; j++) {
+      tagBtns[j].style.background = '#fff';
+      tagBtns[j].style.color = '#64748b';
+      tagBtns[j].style.fontWeight = '500';
+    }
+    if (btn) {
+      btn.style.background = '#1e293b';
+      btn.style.color = '#fff';
+      btn.style.fontWeight = '600';
+    }
+  }
+
+  function copyAllText() {
+    var panels = document.querySelectorAll('.phone-content, .clothes-content');
+    var active = null;
+    for (var p = 0; p < panels.length; p++) {
+      if (panels[p].style.display !== 'none') { active = panels[p]; break; }
+    }
+    if (!active) return;
+    var text = active.innerText;
+    var done = function() { alert('✅ 全文已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { alert('复制失败，请手动 Ctrl+C'); }
+    document.body.removeChild(ta);
+  }
+
+  function initTagBar() {
+    var firstBtn = document.querySelector('.tag-filter[data-tag="all"]');
+    if (firstBtn) {
+      firstBtn.style.background = '#1e293b';
+      firstBtn.style.color = '#fff';
+      firstBtn.style.fontWeight = '600';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var tagBtn = e.target.closest && e.target.closest('[data-tag]');
+    if (tagBtn) {
+      filterByTag(tagBtn.getAttribute('data-tag'), tagBtn);
+      return;
+    }
+    var indBtn = e.target.closest && e.target.closest('[data-industry]');
+    if (indBtn) {
+      switchIndustry(indBtn.getAttribute('data-industry'));
+      return;
+    }
+    var copyBtn = e.target.closest && e.target.closest('[data-action="copy"]');
+    if (copyBtn) { copyAllText(); return; }
+    var printBtn = e.target.closest && e.target.closest('[data-action="print"]');
+    if (printBtn) { window.print(); return; }
+  });
+
+  initTagBar();
+})();
+<\/script>
+</body>
+</html>`;
+  }
+
+  const phoneItems = newsPhone || [];
+  const clothesItems = newsClothes || [];
+
+  const phoneHTML = buildExportHTML('phone', phoneItems, clothesItems);
+  const phoneBlob = new Blob([phoneHTML], { type: 'text/html;charset=utf-8' });
+  const phoneUrl = URL.createObjectURL(phoneBlob);
+  const phoneA = document.createElement('a');
+  phoneA.href = phoneUrl;
+  phoneA.download = `行业简报_手机硬件_${today}.html`;
+  phoneA.click();
+  URL.revokeObjectURL(phoneUrl);
+
+  await new Promise(r => setTimeout(r, 150));
+
+  const clothesHTML = buildExportHTML('clothes', phoneItems, clothesItems);
+  const clothesBlob = new Blob([clothesHTML], { type: 'text/html;charset=utf-8' });
+  const clothesUrl = URL.createObjectURL(clothesBlob);
+  const clothesA = document.createElement('a');
+  clothesA.href = clothesUrl;
+  clothesA.download = `行业简报_穆斯林服饰_${today}.html`;
+  clothesA.click();
+  URL.revokeObjectURL(clothesUrl);
+
+  toast('📰 两份 HTML 简报已导出，双击即可打开浏览');
+}
+
+function openNewsFolder() {
+  const folderName = knowledgeIndustry === 'phone' ? '手机硬件资讯' : '穆斯林服饰资讯';
+  const hint = `资讯 JSON 文件存储于：\n\n📁 资讯导出\\${folderName}\n\n浏览器无法直接打开本地文件夹，请手动操作：\n1. 复制下方路径\n2. 在 Windows 资源管理器地址栏粘贴并回车\n\n或直接使用项目根目录的「资讯导出」文件夹。`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(`资讯导出\\${folderName}`).then(() => {
+      alert(hint + '\n\n✅ 相对路径已复制到剪贴板');
+    }).catch(() => { alert(hint); });
+  } else {
+    alert(hint);
+  }
+}
+
+async function pushNewsToGitHub() {
+  const newsPhone = await StoreAsync.getKnowledgeSection('phone', 'news');
+  const newsClothes = await StoreAsync.getKnowledgeSection('clothes', 'news');
+  const today = todayStr();
+
+  if (newsPhone.length === 0 && newsClothes.length === 0) {
+    toast('❌ 暂无资讯数据，请先导入或录入资讯');
+    return;
+  }
+
+  toast('⏳ 正在生成 HTML 并推送至 GitHub...');
+
+  try {
+    const response = await fetch('http://localhost:8088/push-github', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        phoneItems: newsPhone,
+        clothesItems: newsClothes,
+        today: today,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      toast(`✅ 推送成功！\n\nGitHub Pages 地址：${result.url}`);
+    } else {
+      toast(`❌ 推送失败：${result.message || '未知错误'}`);
+    }
+  } catch (error) {
+    toast(`❌ 推送失败：${error.message}\n\n请确保已启动 Python 服务（端口 8088）`);
+  }
+}
+
+/* RSS 自动抓取 + news_daily.json 自动加载已全部下线
+ * 原函数 loadDailyNewsJson / RSS_SOURCES / RSS_FALLBACK_SOURCES / autoTagNews /
+ * fetchRSSNews / fetchRSSDirect / refreshNews 均已移除
+ * 资讯全部改为手动录入 + JSON 文件导入导出
+ */
+
+async function saveNews() {
+  const title = document.getElementById('nTitle').value.trim();
+  const tag = document.getElementById('nTag').value;
+  const desc = document.getElementById('nDesc').value.trim();
+  const link = document.getElementById('nLink').value.trim();
+  if (!title) { toast('请填写资讯标题'); return; }
+  const news = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+  news.unshift({ id: uid(), title, tag, desc, link, date: todayStr(), industry: knowledgeIndustry });
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'news', news);
+  ['nTitle','nDesc','nLink'].forEach(id => document.getElementById(id).value = '');
+  renderNewsList();
+  toast('已收藏');
+}
+
+async function renderNewsList() {
+  const news = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+  const search = (document.getElementById('newsSearch')?.value || '').toLowerCase();
+  const c = document.getElementById('newsList');
+  if (!c) return;
+  const filtered = news.filter(n =>
+    !search ||
+    (n.title && n.title.toLowerCase().includes(search)) ||
+    (n.tag && n.tag.toLowerCase().includes(search))
+  );
+  if (filtered.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无资讯记录</div>'; return; }
+  const tagColors = { '供应链': 'bg-sky-50 text-sky-600', '合规认证': 'bg-emerald-50 text-emerald-600', '物流': 'bg-amber-50 text-amber-600', '新品动态': 'bg-red-50 text-red-600', '外贸行情': 'bg-violet-50 text-violet-600', '市场动态': 'bg-blue-50 text-blue-600', '海外政策': 'bg-orange-50 text-orange-600' };
+  c.innerHTML = filtered.map(n => `
+    <div class="card-sm p-4 border border-slate-100">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span class="tag ${tagColors[n.tag]||'bg-slate-100 text-slate-600'}">${n.tag}</span>
+            <span class="text-xs text-slate-400">${formatDateCN(n.date)}</span>
+          </div>
+          <div class="text-sm font-semibold text-slate-700">${escapeHtml(n.title)}</div>
+          ${n.desc ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(n.desc)}</div>` : ''}
+          ${n.link ? `<a href="${escapeHtml(n.link)}" target="_blank" rel="noopener" class="text-xs text-brand-600 hover:underline mt-1 inline-block">查看原文 →</a>` : ''}
+        </div>
+        <button onclick="deleteNews('${n.id}')" class="btn-danger flex-shrink-0">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteNews(id) {
+  let news = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+  news = news.filter(n => n.id !== id);
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'news', news);
+  renderNewsList();
+}
+
+async function renderStudy() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+  const c = document.getElementById('learnContent');
+  if (!c) return;
+  c.innerHTML = `
+    <div class="card p-5 mb-4">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div class="section-title">学习打卡</div>
+        <div class="flex gap-2">
+          <button onclick="exportStudyJSON()" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importStudyJSON()" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('study')" class="btn-secondary text-xs">📋 粘贴导入</button>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500 mb-3">当前业务：${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]}</div>
+      <div class="flex gap-2">
+        <input id="sInput" class="input-field flex-1" placeholder="今日学习内容...">
+        <button onclick="saveStudy()" class="btn-primary">打卡</button>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="section-title mb-3">历史打卡</div>
+      <div id="studyList" class="space-y-2"></div>
+    </div>
+  `;
+  renderStudyList();
+}
+
+async function saveStudy() {
+  const input = document.getElementById('sInput');
+  const content = input.value.trim();
+  if (!content) { toast('请填写学习内容'); return; }
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+  list.unshift({ id: uid(), content, date: todayStr(), industry: knowledgeIndustry });
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'study', list);
+  input.value = '';
+  renderStudyList();
+  toast('✅ 打卡成功');
+}
+
+async function renderStudyList() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+  const c = document.getElementById('studyList');
+  if (!c) return;
+  if (list.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无学习打卡记录</div>'; return; }
+  c.innerHTML = list.map(item => `
+    <div class="card-sm p-3 border border-slate-100">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1">
+          <div class="text-sm text-slate-700">${escapeHtml(item.content)}</div>
+          <div class="text-xs text-slate-400 mt-1">${formatDateCN(item.date)}</div>
+        </div>
+        <button onclick="deleteStudy('${item.id}')" class="btn-danger">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteStudy(id) {
+  let list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+  list = list.filter(i => i.id !== id);
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'study', list);
+  renderStudyList();
+}
+
+/* 学习打卡 JSON 导出/导入 */
+async function exportStudyJSON() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+  const json = {
+    _type: 'study_backup',
+    _industry: knowledgeIndustry,
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    items: list,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_study_${knowledgeIndustry}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 ${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]} 学习打卡已导出 ${list.length} 条`);
+}
+
+function importStudyJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'study_backup' || !Array.isArray(json.items)) { toast('❌ 文件格式不正确'); return; }
+        const existing = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+        const ids = new Set(existing.map(i => i.id));
+        let added = 0;
+        json.items.forEach(item => {
+          if (ids.has(item.id)) return;
+          ids.add(item.id);
+          existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+          added++;
+        });
+        await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'study', existing);
+        toast(`✅ 已导入 ${added} 条学习打卡`);
+        renderStudyList();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+async function renderDoc() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+  const c = document.getElementById('learnContent');
+  if (!c) return;
+  c.innerHTML = `
+    <div class="card p-5 mb-4">
+      <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div class="section-title">新增备忘文档</div>
+        <div class="flex gap-2">
+          <button onclick="exportDocJSON()" class="btn-secondary text-xs">📤 导出 JSON</button>
+          <button onclick="importDocJSON()" class="btn-secondary text-xs">📥 导入 JSON</button>
+          <button onclick="openPasteImport('docs')" class="btn-secondary text-xs">📋 粘贴导入</button>
+        </div>
+      </div>
+      <div class="text-xs text-slate-500 mb-3">当前业务：${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]}</div>
+      <div class="space-y-2">
+        <input id="dTitle" class="input-field" placeholder="文档标题">
+        <textarea id="dContent" class="textarea-field" placeholder="上下游沟通要点、客户常见技术疑问..."></textarea>
+        <button onclick="saveDoc()" class="btn-primary w-full">保存</button>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="section-title mb-3">文档列表</div>
+      <div id="docList" class="space-y-2"></div>
+    </div>
+  `;
+  renderDocList();
+}
+
+async function saveDoc() {
+  const title = document.getElementById('dTitle').value.trim();
+  const content = document.getElementById('dContent').value.trim();
+  if (!title) { toast('请填写文档标题'); return; }
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+  list.unshift({ id: uid(), title, content, date: todayStr(), industry: knowledgeIndustry });
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'docs', list);
+  document.getElementById('dTitle').value = '';
+  document.getElementById('dContent').value = '';
+  renderDocList();
+  toast('已保存');
+}
+
+async function renderDocList() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+  const c = document.getElementById('docList');
+  if (!c) return;
+  if (list.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无备忘文档</div>'; return; }
+  c.innerHTML = list.map(item => `
+    <div class="card-sm p-4 border border-slate-100">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1">
+          <div class="font-semibold text-slate-700 text-sm">${escapeHtml(item.title)}</div>
+          ${item.content ? `<div class="text-xs text-slate-500 mt-2 whitespace-pre-wrap">${escapeHtml(item.content)}</div>` : ''}
+          <div class="text-xs text-slate-400 mt-2">${formatDateCN(item.date)}</div>
+        </div>
+        <button onclick="deleteDoc('${item.id}')" class="btn-danger">删除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteDoc(id) {
+  let list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+  list = list.filter(i => i.id !== id);
+  await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'docs', list);
+  renderDocList();
+}
+
+/* 文档 JSON 导出/导入 */
+async function exportDocJSON() {
+  const list = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+  const json = {
+    _type: 'docs_backup',
+    _industry: knowledgeIndustry,
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    items: list,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_docs_${knowledgeIndustry}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 ${KNOWLEDGE_INDUSTRY_LABELS[knowledgeIndustry]} 文档已导出 ${list.length} 条`);
+}
+
+function importDocJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'docs_backup' || !Array.isArray(json.items)) { toast('❌ 文件格式不正确'); return; }
+        const existing = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+        const ids = new Set(existing.map(i => i.id));
+        let added = 0;
+        json.items.forEach(item => {
+          if (ids.has(item.id)) return;
+          ids.add(item.id);
+          existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+          added++;
+        });
+        await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'docs', existing);
+        toast(`✅ 已导入 ${added} 条文档`);
+        renderDocList();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* ===== 模块6：外贸双语词库 ===== */
+let vocabFilter = '';
+let vocabCategory = '全部';
+const VOCAB_CATEGORIES = ['智能硬件专业术语','外贸谈判句式','开发信模板'];
+
+async function renderVocabModule(container) {
+  try {
+  const checkinData = await IDB.get('daily_checkin', 'main').catch(() => null);
+  const clock = checkinData?.wordClock || [];
+  const hasCheckedIn = clock.includes(todayStr());
+  
+  container.innerHTML = `
+    <div class="card p-5 mb-4">
+      <div class="flex gap-2 mb-4">
+        <input id="vSearch" class="input-field flex-1" placeholder="搜索中文/English/Español...">
+        <select id="vCategory" class="input-field" style="width:130px">
+          <option value="全部">全部分类</option>
+          ${VOCAB_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <button onclick="wordClockIn()" class="btn-secondary whitespace-nowrap" ${hasCheckedIn ? 'disabled style="opacity:0.6"' : ''}>
+          ${hasCheckedIn ? '已打卡' : '今日打卡'}
+        </button>
+      </div>
+      <div class="border-t border-slate-100 pt-4">
+        <div class="section-title mb-3">新增词条</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+          <input id="vCn" class="input-field" placeholder="中文">
+          <input id="vEn" class="input-field" placeholder="English">
+          <input id="vEs" class="input-field" placeholder="Español">
+        </div>
+        <select id="vNewCat" class="input-field mb-3">
+          ${VOCAB_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+        <button onclick="saveWord()" class="btn-primary w-full">新增词条</button>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="section-title mb-3">词汇列表</div>
+      <div id="vocabList" class="space-y-2"></div>
+    </div>
+  `;
+  
+  const searchEl = document.getElementById('vSearch');
+  if (searchEl) searchEl.addEventListener('input', e => { vocabFilter = e.target.value.toLowerCase(); renderVocabList(); });
+  const catEl = document.getElementById('vCategory');
+  if (catEl) catEl.addEventListener('change', e => { vocabCategory = e.target.value; renderVocabList(); });
+  
+  renderVocabList();
+  } catch (err) { console.error('renderVocabModule error:', err); }
+}
+
+async function saveWord() {
+  const cn = document.getElementById('vCn').value.trim();
+  const en = document.getElementById('vEn').value.trim();
+  const es = document.getElementById('vEs').value.trim();
+  const category = document.getElementById('vNewCat').value;
+  if (!cn && !en && !es) { toast('请至少填写一种语言'); return; }
+  const list = await StoreAsync.getVocab(knowledgeIndustry);
+  list.unshift({ id: uid(), cn, en, es, category, star: false, date: todayStr() });
+  await StoreAsync.setVocab(knowledgeIndustry, list);
+  ['vCn','vEn','vEs'].forEach(id => document.getElementById(id).value = '');
+  renderVocabList();
+  toast('已添加');
+}
+
+async function renderVocabList() {
+  const list = await StoreAsync.getVocab(knowledgeIndustry);
+  const c = document.getElementById('vocabList');
+  if (!c) return;
+  let filtered = list;
+  if (vocabFilter) {
+    filtered = filtered.filter(w =>
+      (w.cn && w.cn.toLowerCase().includes(vocabFilter)) ||
+      (w.en && w.en.toLowerCase().includes(vocabFilter)) ||
+      (w.es && w.es.toLowerCase().includes(vocabFilter))
+    );
+  }
+  if (vocabCategory !== '全部') filtered = filtered.filter(w => w.category === vocabCategory);
+  if (filtered.length === 0) { c.innerHTML = '<div class="text-center text-slate-400 py-8 text-sm">暂无双语词汇</div>'; return; }
+  c.innerHTML = filtered.map(w => `
+    <div class="card-sm p-4 border border-slate-100">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1 space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="tag bg-slate-100 text-slate-600">${w.category}</span>
+            <span class="text-xs text-slate-400">${formatDateCN(w.date)}</span>
+          </div>
+          ${w.cn ? `<div class="text-sm text-slate-700"><span class="text-xs text-slate-400">中：</span>${escapeHtml(w.cn)}</div>` : ''}
+          ${w.en ? `<div class="text-sm text-slate-700"><span class="text-xs text-slate-400">EN：</span>${escapeHtml(w.en)}</div>` : ''}
+          ${w.es ? `<div class="text-sm text-slate-700"><span class="text-xs text-slate-400">ES：</span>${escapeHtml(w.es)}</div>` : ''}
+        </div>
+        <div class="flex flex-col gap-1 flex-shrink-0">
+          <button onclick="toggleWordStar('${w.id}')" class="text-lg p-1 ${w.star ? 'text-yellow-500' : 'text-slate-300 hover:text-yellow-400'}">★</button>
+          <button onclick="deleteWord('${w.id}')" class="btn-danger">删除</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function toggleWordStar(id) {
+  const list = await StoreAsync.getVocab(knowledgeIndustry);
+  const w = list.find(x => x.id === id);
+  if (w) { w.star = !w.star; await StoreAsync.setVocab(knowledgeIndustry, list); }
+  renderVocabList();
+}
+
+async function deleteWord(id) {
+  let list = await StoreAsync.getVocab(knowledgeIndustry);
+  list = list.filter(w => w.id !== id);
+  await StoreAsync.setVocab(knowledgeIndustry, list);
+  renderVocabList();
+}
+
+async function wordClockIn() {
+  const d = (await IDB.get('daily_checkin', 'main')) || { id: 'main' };
+  d.wordClock = d.wordClock || [];
+  if (!d.wordClock.includes(todayStr())) {
+    d.wordClock.push(todayStr());
+    d.updatedAt = new Date().toISOString();
+    await IDB.put('daily_checkin', d);
+    toast('🎉 今日语言学习打卡成功！');
+    renderVocabModule(document.getElementById('mainContent'));
+  } else {
+    toast('今日已打卡');
+  }
+}
+
+/* ===== 用户信息 ===== */
+function openUserEditor() {
+  const user = Store.get(Store.KEYS.USER, { name: '野马', subtitle: '专注外贸 · 每日精进', avatar: '野' });
+  const body = `
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs text-slate-500 block mb-1">头像文字（1-2字）</label>
+        <input id="uAvatar" class="input-field" maxlength="2" value="${escapeHtml(user.avatar)}" style="width:100px">
+      </div>
+      <div>
+        <label class="text-xs text-slate-500 block mb-1">昵称</label>
+        <input id="uName" class="input-field" value="${escapeHtml(user.name)}">
+      </div>
+      <div>
+        <label class="text-xs text-slate-500 block mb-1">个性签名</label>
+        <input id="uSubtitle" class="input-field" value="${escapeHtml(user.subtitle)}">
+      </div>
+      <button onclick="saveUserInfo()" class="btn-primary w-full">保存</button>
+    </div>
+  `;
+  showModal('编辑个人信息', body);
+}
+
+function saveUserInfo() {
+  const avatar = document.getElementById('uAvatar').value.trim() || '野';
+  const name = document.getElementById('uName').value.trim() || '野马';
+  const subtitle = document.getElementById('uSubtitle').value.trim() || '专注外贸 · 每日精进';
+  Store.set(Store.KEYS.USER, { avatar, name, subtitle });
+  loadUserInfo();
+  closeModal();
+  toast('已更新');
+}
+
+function loadUserInfo() {
+  const user = Store.get(Store.KEYS.USER, { name: '野马', subtitle: '专注外贸 · 每日精进', avatar: '野' });
+  const nameEl = document.getElementById('userName');
+  const avatarEl = document.getElementById('userAvatar');
+  const subEl = document.getElementById('userSubtitle');
+  if (nameEl) nameEl.textContent = user.name;
+  if (avatarEl) avatarEl.textContent = user.avatar;
+  if (subEl) subEl.textContent = user.subtitle;
+}
+
+/* ===== 看板模块 ===== */
+async function renderDashboardModule(container) {
+  try {
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+    const weekStr = weekDayCN(today);
+    const lunarStr = getLunarDate(today);
+    const todayKey = todayStr();
+
+    const tasks = await StoreAsync.getPlans('daily');
+    const todayTasks = tasks.filter(t => t.date === todayKey);
+    const completedCount = todayTasks.filter(t => t.status === 'done' || t.done === true).length;
+    const pendingCount = todayTasks.length - completedCount;
+    const streak = await getStreak();
+
+    const phoneTasks = tasks.filter(t => t.industry === 'phone');
+    const clothesTasks = tasks.filter(t => t.industry === 'clothes');
+    const generalTasks = tasks.filter(t => !t.industry || t.industry === 'general');
+    const phoneTodayDone = phoneTasks.filter(t => t.date === todayKey && (t.status === 'done' || t.done === true)).length;
+    const clothesTodayDone = clothesTasks.filter(t => t.date === todayKey && (t.status === 'done' || t.done === true)).length;
+    const phoneTotal = phoneTasks.length;
+    const clothesTotal = clothesTasks.length;
+  
+  // 身体数据（从 IndexedDB 读取）
+  const weightData = await StoreAsync.getWeight();
+  const weightGoal = weightData?.goal || { now: '', target: '' };
+  const weightRecords = weightData?.records || [];
+  const latestWeight = weightRecords.length > 0 ? weightRecords.slice().sort((a,b) => b.date.localeCompare(a.date))[0] : null;
+  const calorieData = await StoreAsync.getCalorie();
+  const todayCal = (calorieData[todayKey] || []).reduce((s, r) => s + (r.cal || 0), 0);
+  
+  // 学习进度（从 IndexedDB 异步读取两个业务表汇总）
+  const [phoneStudy, clothesStudy] = await Promise.all([
+    StoreAsync.getKnowledgeSection('phone', 'study').catch(() => []),
+    StoreAsync.getKnowledgeSection('clothes', 'study').catch(() => []),
+  ]);
+  const studyList = [...(phoneStudy || []), ...(clothesStudy || [])];
+
+  const [phoneVocab, clothesVocab] = await Promise.all([
+    StoreAsync.getVocab('phone').catch(() => []),
+    StoreAsync.getVocab('clothes').catch(() => []),
+  ]);
+  const wordList = [...(phoneVocab || []), ...(clothesVocab || [])];
+
+  const [phoneNews, clothesNews] = await Promise.all([
+    StoreAsync.getKnowledgeSection('phone', 'news').catch(() => []),
+    StoreAsync.getKnowledgeSection('clothes', 'news').catch(() => []),
+  ]);
+  const newsList = [...(phoneNews || []), ...(clothesNews || [])];
+
+  const [phoneChain, clothesChain] = await Promise.all([
+    StoreAsync.getKnowledgeSection('phone', 'chain').catch(() => ({ up: [], mid: [], down: [] })),
+    StoreAsync.getKnowledgeSection('clothes', 'chain').catch(() => ({ up: [], mid: [], down: [] })),
+  ]);
+  const totalChainNotes = ((phoneChain?.up?.length||0)+(phoneChain?.mid?.length||0)+(phoneChain?.down?.length||0))
+    + ((clothesChain?.up?.length||0)+(clothesChain?.mid?.length||0)+(clothesChain?.down?.length||0));
+
+  const checkinData = await IDB.get('daily_checkin', 'main').catch(() => null);
+  const wordClock = checkinData?.wordClock || [];
+
+  // 业务数据（从 IndexedDB 异步读取两个业务表汇总）
+  const [phoneWork, clothesWork] = await Promise.all([
+    StoreAsync.getWorkLog('phone').catch(() => []),
+    StoreAsync.getWorkLog('clothes').catch(() => []),
+  ]);
+  const workList = [...(phoneWork || []), ...(clothesWork || [])];
+  const workDone = workList.filter(w => w.done).length;
+  const workPending = workList.length - workDone;
+  
+  // 每日必做数据
+  await ensureMustDoInit();
+  const mustDoAll = await StoreAsync.getMustDo();
+  const mustDoToday = mustDoAll.filter(item => {
+    if (item.task_type === 'repeat') return true;
+    return item.create_date === todayKey;
+  });
+  const mustDoDone = mustDoToday.filter(t => t.is_finish).length;
+  const mustDoTotal = mustDoToday.length;
+  
+  // 睡觉数据
+  const sleepList = await StoreAsync.getSleep();
+  const todaySleep = sleepList.find(s => s.date === todayKey);
+  const avgSleep = sleepList.length > 0 ? (sleepList.reduce((s, r) => s + (r.hours || 0), 0) / sleepList.length).toFixed(1) : '0.0';
+  
+    // 最近7天任务完成率
+    const last7Days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const dayTasks = tasks.filter(t => t.date === ds);
+      const dayDone = dayTasks.filter(t => t.status === 'done' || t.done === true).length;
+      last7Days.push({ date: ds, total: dayTasks.length, done: dayDone });
+    }
+  
+  // 最近7天热量
+  const last7Cal = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const dayCal = (calorieData[ds] || []).reduce((s, r) => s + (r.cal || 0), 0);
+    last7Cal.push({ date: ds, cal: dayCal });
+  }
+  
+  // 最近7天睡眠
+  const last7Sleep = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const rec = sleepList.find(s => s.date === ds);
+    last7Sleep.push({ date: ds, hours: rec ? rec.hours : 0 });
+  }
+  
+  const maxBar = Math.max(...last7Days.map(d => d.total), 1);
+  const maxCalBar = Math.max(...last7Cal.map(d => d.cal), 1);
+  const maxSleepBar = 12;
+  
+  container.innerHTML = `
+    <div class="card p-5 mb-4" style="background:linear-gradient(135deg,#22b864 0%,#16944f 100%);color:white">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div class="text-lg md:text-xl font-bold">你好，${escapeHtml(Store.get(Store.KEYS.USER,{name:'野马'}).name)} 👋</div>
+          <div class="text-sm opacity-90 mt-1">${dateStr} · ${weekStr} · ${lunarStr}</div>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="exportDataJSON()" class="btn-primary" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3)">📁 导出数据</button>
+          <button onclick="importDataJSON()" class="btn-primary" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3)">📥 导入数据</button>
+          <button onclick="openPasteImport('data')" class="btn-primary" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3)">📋 粘贴导入</button>
+          <button onclick="captureBoard()" class="btn-primary" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3)">📸 截图看板</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+      <div class="stat-card" style="background:#effef5">
+        <div class="text-2xl font-bold text-brand-600">🔥${streak}</div>
+        <div class="text-xs text-slate-500 mt-1">连续打卡</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-2xl font-bold text-slate-700">${completedCount}/${todayTasks.length}</div>
+        <div class="text-xs text-slate-500 mt-1">今日任务</div>
+      </div>
+      <div class="stat-card" style="background:#eff6ff">
+        <div class="text-2xl font-bold text-blue-600">${mustDoDone}/${mustDoTotal}</div>
+        <div class="text-xs text-slate-500 mt-1">必做清单</div>
+      </div>
+      <div class="stat-card" style="background:#fffbeb">
+        <div class="text-2xl font-bold text-amber-600">${pendingCount}</div>
+        <div class="text-xs text-slate-500 mt-1">待办任务</div>
+      </div>
+      <div class="stat-card" style="background:#eff6ff">
+        <div class="text-2xl font-bold text-blue-600">${todayCal}</div>
+        <div class="text-xs text-slate-500 mt-1">今日热量(kcal)</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+      <div class="card p-4" style="background:linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%)">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-semibold text-purple-700 text-sm">📱 手机硬件</span>
+          <span class="text-xs text-purple-500">${phoneTotal} 条任务</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">今日完成</span>
+          <span class="text-lg font-bold text-purple-600">${phoneTodayDone}</span>
+        </div>
+      </div>
+      <div class="card p-4" style="background:linear-gradient(135deg,#fdf2f8 0%,#fce7f3 100%)">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-semibold text-pink-700 text-sm">👗 穆斯林跨境服饰</span>
+          <span class="text-xs text-pink-500">${clothesTotal} 条任务</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">今日完成</span>
+          <span class="text-lg font-bold text-pink-600">${clothesTodayDone}</span>
+        </div>
+      </div>
+      <div class="card p-4" style="background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 100%)">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-semibold text-blue-700 text-sm">📋 通用打卡</span>
+          <span class="text-xs text-blue-500">${generalTasks.length} 条任务</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">今日完成</span>
+          <span class="text-lg font-bold text-blue-600">${generalTasks.filter(t=>t.date===todayKey&&(t.status==='done'||t.done===true)).length}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">📈 任务完成趋势（近7天）</div>
+        </div>
+        <div class="flex items-end gap-2 h-32">
+          ${last7Days.map(d => {
+            const h = d.total > 0 ? Math.max(4, (d.total/maxBar)*100) : 2;
+            const pct = d.total > 0 ? Math.round((d.done/d.total)*100) : 0;
+            return `<div class="flex-1 flex flex-col items-center gap-1 group">
+              <div class="text-xs text-slate-400 opacity-0 group-hover:opacity-100">${d.done}/${d.total}</div>
+              <div class="w-full rounded-t transition-all" style="height:${h}%;background:#e2e8f0;position:relative">
+                <div class="w-full rounded-t" style="height:${d.total>0?(d.done/d.total)*100:0}%;background:#22b864;position:absolute;bottom:0;left:0"></div>
+              </div>
+              <div class="text-xs text-slate-400">${d.date.slice(5)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">⚖️ 身体数据</div>
+        </div>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between p-3 rounded-lg bg-brand-50">
+            <span class="text-sm text-slate-600">当前体重</span>
+            <span class="font-bold text-brand-600 text-lg">${latestWeight ? latestWeight.weight + ' kg' : '--'}</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50">
+            <span class="text-sm text-slate-600">目标体重</span>
+            <span class="font-bold text-slate-700 text-lg">${weightGoal.target ? weightGoal.target + ' kg' : '--'}</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-blue-50">
+            <span class="text-sm text-slate-600">今日热量</span>
+            <span class="font-bold text-blue-600 text-lg">${todayCal} kcal</span>
+          </div>
+          ${latestWeight && weightGoal.target ? `
+            <div>
+              <div class="flex justify-between text-xs text-slate-500 mb-1">
+                <span>距离目标还差 ${(latestWeight.weight - parseFloat(weightGoal.target)).toFixed(1)} kg</span>
+                <span>${latestWeight.weight > parseFloat(weightGoal.target) ? '加油！' : '已达成 🎉'}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:${Math.min(100, Math.max(0, 100 - ((latestWeight.weight - parseFloat(weightGoal.target)) / Math.max(latestWeight.weight,1))*100))}%"></div></div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">📚 学习进度</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-lg bg-green-50 text-center">
+            <div class="text-xl font-bold text-brand-600">${studyList.length}</div>
+            <div class="text-xs text-slate-500 mt-1">学习打卡</div>
+          </div>
+          <div class="p-3 rounded-lg bg-blue-50 text-center">
+            <div class="text-xl font-bold text-blue-600">${wordList.length}</div>
+            <div class="text-xs text-slate-500 mt-1">词汇条数</div>
+          </div>
+          <div class="p-3 rounded-lg bg-purple-50 text-center">
+            <div class="text-xl font-bold text-purple-600">${newsList.length}</div>
+            <div class="text-xs text-slate-500 mt-1">资讯收藏</div>
+          </div>
+          <div class="p-3 rounded-lg bg-orange-50 text-center">
+            <div class="text-xl font-bold text-orange-600">${totalChainNotes}</div>
+            <div class="text-xs text-slate-500 mt-1">产业链笔记</div>
+          </div>
+          <div class="p-3 rounded-lg bg-pink-50 text-center col-span-2">
+            <div class="text-xl font-bold text-pink-600">${wordClock.length}</div>
+            <div class="text-xs text-slate-500 mt-1">语言学习打卡天数</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">💼 业务数据</div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50">
+            <span class="text-sm text-slate-600">总台账数</span>
+            <span class="font-bold text-slate-700">${workList.length}</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-green-50">
+            <span class="text-sm text-slate-600">已办结</span>
+            <span class="font-bold text-brand-600">${workDone}</span>
+          </div>
+          <div class="flex items-center justify-between p-3 rounded-lg bg-amber-50">
+            <span class="text-sm text-slate-600">待跟进</span>
+            <span class="font-bold text-amber-600">${workPending}</span>
+          </div>
+          ${workList.length > 0 ? `
+            <div>
+              <div class="flex justify-between text-xs text-slate-500 mb-1">
+                <span>办结率</span>
+                <span>${Math.round(workDone/workList.length*100)}%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-bar-fill" style="width:${workList.length>0?(workDone/workList.length*100):0}%"></div></div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">😴 睡眠记录</div>
+          <button onclick="openSleepEditor()" class="btn-ghost">+ 记录</button>
+        </div>
+        ${todaySleep ? `
+          <div class="p-4 rounded-lg bg-indigo-50 mb-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-2xl font-bold text-indigo-600">${todaySleep.hours}h ${todaySleep.min || 0}min</div>
+                <div class="text-xs text-slate-500 mt-1">昨晚睡眠</div>
+              </div>
+              ${todaySleep.quality ? `<span class="tag ${todaySleep.quality==='good'?'bg-green-100 text-green-600':todaySleep.quality==='ok'?'bg-amber-100 text-amber-600':'bg-red-100 text-red-600'}">${todaySleep.quality==='good'?'质量好':todaySleep.quality==='ok'?'一般':'较差'}</span>` : ''}
+            </div>
+          </div>
+        ` : `<div class="text-center text-slate-400 py-4 text-sm mb-3">今日暂无睡眠记录</div>`}
+        <div class="flex items-end gap-2 h-24">
+          ${last7Sleep.map(s => {
+            const h = s.hours > 0 ? (s.hours/maxSleepBar)*100 : 2;
+            return `<div class="flex-1 flex flex-col items-center gap-1 group">
+              <div class="text-xs text-slate-400 opacity-0 group-hover:opacity-100">${s.hours}h</div>
+              <div class="w-full rounded-t transition-all" style="height:${h}%;background:${s.hours>=7&&s.hours<=9?'#22b864':s.hours>0?'#cbd5e1':'#f1f5f9'}"></div>
+              <div class="text-xs text-slate-400">${s.date.slice(5)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="text-xs text-slate-400 mt-2 text-center">7天平均：${avgSleep}h</div>
+      </div>
+
+      <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div class="section-title mb-0">🍽️ 热量趋势（近7天）</div>
+        </div>
+        <div class="flex items-end gap-2 h-24">
+          ${last7Cal.map(d => {
+            const h = d.cal > 0 ? Math.max(3, (d.cal/maxCalBar)*100) : 2;
+            return `<div class="flex-1 flex flex-col items-center gap-1 group">
+              <div class="text-xs text-slate-400 opacity-0 group-hover:opacity-100">${d.cal}</div>
+              <div class="w-full rounded-t transition-all" style="height:${h}%;background:${d.cal>2000?'#f59e0b':d.cal>0?'#22b864':'#f1f5f9'}"></div>
+              <div class="text-xs text-slate-400">${d.date.slice(5)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="text-xs text-slate-400 mt-2 text-center">绿色<2000kcal · 橙色≥2000kcal</div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-4">
+      <div class="section-title mb-3">📱 手机访问指南</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-gradient-to-br from-green-50 to-emerald-50 border border-green-100">
+          <div class="font-semibold text-slate-800 mb-2">方式一：局域网访问（推荐）</div>
+          <div class="text-sm text-slate-600 space-y-2">
+            <div>1️⃣ 确保手机和电脑连接<span class="font-semibold text-brand-600">同一 WiFi</span></div>
+            <div>2️⃣ 手机浏览器打开：</div>
+            <div class="bg-white rounded-lg p-2 font-mono text-brand-600 text-sm break-all">http://192.168.43.157:8090</div>
+            <div class="text-xs text-slate-500">💡 数据通过「导出/导入」同步：电脑端导出JSON → 发到手机 → 手机端导入</div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+          <div class="font-semibold text-slate-800 mb-2">方式二：云端托管（随时随地）</div>
+          <div class="text-sm text-slate-600 space-y-2">
+            <div>1️⃣ 将 <code class="bg-white px-1 rounded">index.html</code> 上传到免费静态托管：</div>
+            <div class="space-y-1 text-xs">
+              <div>• <a href="https://pages.cloudflare.com" target="_blank" class="text-brand-600 hover:underline">Cloudflare Pages</a>（最简单，拖拽即部署）</div>
+              <div>• <a href="https://vercel.com" target="_blank" class="text-brand-600 hover:underline">Vercel</a>（Git 自动部署）</div>
+              <div>• <a href="https://pages.dev" target="_blank" class="text-brand-600 hover:underline">GitHub Pages</a></div>
+            </div>
+            <div class="text-xs text-slate-500">💡 云端托管后手机可从任何网络访问，数据独立保存在手机浏览器</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 p-3 rounded-lg bg-amber-50 border border-amber-100">
+        <div class="text-xs text-amber-700 leading-relaxed">
+          💡 <span class="font-semibold">数据存储说明：</span><br>
+          ① <span class="font-semibold text-green-700">IndexedDB 本地存储：</span>所有业务数据（计划/知识库/打卡）均保存在浏览器 IndexedDB，支持大容量存储<br>
+          ② <span class="font-semibold">JSON 导入导出：</span>各模块独立支持 JSON 一键导入/导出，跨设备数据迁移靠 JSON 文件<br>
+          ③ <span class="font-semibold">备份中心：</span>侧边栏「数据备份/回滚」支持全量数据导出、导入、版本回滚<br>
+          ④ <span class="font-semibold">离线优先：</span>无需联网即可使用全部功能，数据自动保存在本地浏览器
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 py-4">
+      IndexedDB 本地存储 · JSON 文件迁移 · 离线优先 · 工作台 v3.0
+    </div>
+  `;
+
+  renderQRCode();
+  } catch (err) { console.error('renderDashboardModule error:', err); container.innerHTML = '<div class="card p-6 text-center text-red-500">看板加载失败：' + err.message + '</div>'; }
+}
+
+function renderQRCode() {
+  const c = document.getElementById('qrCode');
+  if (!c) return;
+  const url = window.location.href;
+  const qrData = generateQRMatrix(url);
+  c.innerHTML = `<canvas id="qrCanvas" width="150" height="150"></canvas>`;
+  setTimeout(() => {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const size = 150;
+    const cells = 25;
+    const cellSize = size / cells;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#1e293b';
+    for (let r = 0; r < cells; r++) {
+      for (let co = 0; co < cells; co++) {
+        if (qrData[r] && qrData[r][co]) {
+          ctx.fillRect(co * cellSize, r * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+  }, 50);
+  const urlEl = document.getElementById('localUrl');
+  if (urlEl) urlEl.textContent = '本地地址：' + url;
+}
+
+function generateQRMatrix(text) {
+  const matrix = [];
+  const size = 25;
+  for (let i = 0; i < size; i++) {
+    matrix[i] = [];
+    for (let j = 0; j < size; j++) matrix[i][j] = false;
+  }
+  // Simple pseudo-QR using hash of text
+  let seed = 0;
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) & 0xFFFFFFFF;
+  function rand() { seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF; return (seed / 0x7FFFFFFF); }
+  
+  // Draw finder patterns (3 corners)
+  function drawFinder(r, c) {
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      const isBorder = i === 0 || i === 6 || j === 0 || j === 6;
+      const isCenter = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+      matrix[r + i][c + j] = isBorder || isCenter;
+    }
+    for (let i = -1; i <= 7; i++) {
+      if (r - 1 >= 0 && c + i >= 0 && c + i < size) matrix[r - 1][c + i] = false;
+      if (r + 7 < size && c + i >= 0 && c + i < size) matrix[r + 7][c + i] = false;
+      if (r + i >= 0 && r + i < size && c - 1 >= 0) matrix[r + i][c - 1] = false;
+      if (r + i >= 0 && r + i < size && c + 7 < size) matrix[r + i][c + 7] = false;
+    }
+  }
+  drawFinder(0, 0);
+  drawFinder(0, size - 7);
+  drawFinder(size - 7, 0);
+  
+  // Fill data area with pseudorandom pattern
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (!matrix[r][c] && rand() > 0.55) matrix[r][c] = true;
+    }
+  }
+  return matrix;
+}
+
+/* ===== 睡眠记录 ===== */
+async function openSleepEditor() {
+  const todayKey = todayStr();
+  const sleepList = await StoreAsync.getSleep();
+  const todayRecord = sleepList.find(s => s.date === todayKey);
+  const body = `
+    <div class="space-y-3">
+      <div>
+        <label class="text-xs text-slate-500 block mb-1">睡眠时长（小时）</label>
+        <input id="sHours" type="number" step="0.1" min="0" max="14" class="input-field" placeholder="如 7.5" value="${todayRecord ? todayRecord.hours : ''}">
+      </div>
+      <div>
+        <label class="text-xs text-slate-500 block mb-1">睡眠质量</label>
+        <select id="sQuality" class="input-field">
+          <option value="">请选择</option>
+          <option value="good" ${todayRecord?.quality==='good'?'selected':''}>质量好</option>
+          <option value="ok" ${todayRecord?.quality==='ok'?'selected':''}>一般</option>
+          <option value="bad" ${todayRecord?.quality==='bad'?'selected':''}>较差</option>
+        </select>
+      </div>
+      <button onclick="saveSleep()" class="btn-primary w-full">保存</button>
+    </div>
+  `;
+  showModal('记录今日睡眠', body);
+}
+
+async function saveSleep() {
+  const hours = parseFloat(document.getElementById('sHours').value);
+  const quality = document.getElementById('sQuality').value;
+  if (!hours || hours <= 0) { toast('请填写有效的睡眠时长'); return; }
+  const sleepList = await StoreAsync.getSleep();
+  const todayKey = todayStr();
+  const existing = sleepList.find(s => s.date === todayKey);
+  if (existing) { existing.hours = hours; existing.quality = quality; }
+  else { sleepList.push({ date: todayKey, hours, quality }); }
+  await StoreAsync.setSleep(sleepList);
+  closeModal();
+  renderDashboardModule(document.getElementById('mainContent'));
+  toast('已保存');
+}
+
+/* ===== 导出功能 ===== */
+async function exportDataJSON() {
+  const data = {};
+  Object.values(Store.KEYS).forEach(key => {
+    data[key] = Store.get(key, null);
+  });
+  try {
+    data._idb = {
+      industry_phone: await IDB.get('industry_phone', 'main'),
+      industry_clothes: await IDB.get('industry_clothes', 'main'),
+      daily_checkin: await IDB.get('daily_checkin', 'main'),
+    };
+  } catch (e) { console.warn('IDB 导出跳过:', e.message); }
+  data.exportTime = new Date().toISOString();
+  data.version = '3.0';
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_backup_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('📁 全量数据已导出（含 IndexedDB）');
+}
+
+function importDataJSON() {
+  const body = `
+    <div class="space-y-3">
+      <div class="text-sm text-slate-600">选择之前导出的 JSON 备份文件，恢复全部数据（LocalStorage + IndexedDB）。</div>
+      <input id="importFile" type="file" accept=".json" class="input-field" style="padding:8px">
+      <div class="text-xs text-slate-400">⚠️ 导入将覆盖当前所有数据，操作前请确保已导出备份。</div>
+      <button onclick="doImportData()" class="btn-primary w-full">确认导入</button>
+    </div>
+  `;
+  showModal('📥 导入数据', body);
+}
+
+function doImportData() {
+  const fileInput = document.getElementById('importFile');
+  if (!fileInput.files || fileInput.files.length === 0) { toast('请选择文件'); return; }
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.version) { toast('文件格式错误'); return; }
+      let imported = 0;
+      Object.values(Store.KEYS).forEach(key => {
+        if (data[key] !== undefined) {
+          Store.set(key, data[key]);
+          imported++;
+        }
+      });
+      if (data._idb) {
+        for (const [store, value] of Object.entries(data._idb)) {
+          if (value) { await IDB.put(store, value); imported++; }
+        }
+      }
+      closeModal();
+      loadUserInfo();
+      const moduleKey = document.querySelector('[data-active="true"]')?.dataset.module || 'dashboard';
+      switchModule(moduleKey, document.getElementById('mobileTitle').textContent);
+      toast(`✅ 导入成功，共恢复 ${imported} 项数据`);
+    } catch (err) {
+      toast('文件解析失败：' + err.message);
+    }
+  };
+  reader.readAsText(fileInput.files[0]);
+}
+
+function captureBoard() {
+  const main = document.getElementById('mainContent');
+  if (!main) return;
+  showModal('📸 导出看板图片', `
+    <div class="space-y-4">
+      <div class="text-sm text-slate-600">即将生成看板截图，包含所有统计数据卡片。</div>
+      <canvas id="boardCanvas" style="width:100%;max-width:600px;border:1px solid #e2e8f0;border-radius:12px"></canvas>
+      <button onclick="doCapture()" class="btn-primary w-full">生成并下载图片</button>
+    </div>
+  `);
+  setTimeout(async () => {
+    const canvas = document.getElementById('boardCanvas');
+    if (!canvas) return;
+    await generateBoardImage(canvas);
+  }, 100);
+}
+
+async function generateBoardImage(canvas) {
+  const ctx = canvas.getContext('2d');
+  const W = 600, H = 400;
+  canvas.width = W;
+  canvas.height = H;
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 24px sans-serif';
+  const user = Store.get(Store.KEYS.USER, { name: '野马' });
+  ctx.fillText(`${user.name} 的工作台看板`, 24, 40);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '14px sans-serif';
+  const today = new Date();
+  ctx.fillText(`${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日 · ${weekDayCN(today)}`, 24, 62);
+
+  const tasks = await StoreAsync.getPlans('daily');
+  const todayKey = todayStr();
+  const todayTasks = tasks.filter(t => t.date === todayKey);
+  const completedCount = todayTasks.filter(t => t.status === 'done' || t.done === true).length;
+  const streak = await getStreak();
+  const weightData = await StoreAsync.getWeight();
+  const weightRecords = weightData?.records || [];
+  const latestWeight = weightRecords.length > 0 ? weightRecords.slice().sort((a,b) => b.date.localeCompare(a.date))[0] : null;
+  const [phoneVocab, clothesVocab] = await Promise.all([
+    StoreAsync.getVocab('phone').catch(() => []),
+    StoreAsync.getVocab('clothes').catch(() => []),
+  ]);
+  const wordList = [...(phoneVocab || []), ...(clothesVocab || [])];
+  const [phoneWork, clothesWork] = await Promise.all([
+    StoreAsync.getWorkLog('phone').catch(() => []),
+    StoreAsync.getWorkLog('clothes').catch(() => []),
+  ]);
+  const workList = [...(phoneWork || []), ...(clothesWork || [])];
+  const workDone = workList.filter(w => w.done).length;
+  const [phoneNews, clothesNews] = await Promise.all([
+    StoreAsync.getKnowledgeSection('phone', 'news').catch(() => []),
+    StoreAsync.getKnowledgeSection('clothes', 'news').catch(() => []),
+  ]);
+  const newsCount = (phoneNews?.length || 0) + (clothesNews?.length || 0);
+  const sleepList = await StoreAsync.getSleep();
+
+  const cards = [
+    { label: '🔥 连续打卡', value: streak, color: '#22b864' },
+    { label: '✅ 今日完成', value: `${completedCount}/${todayTasks.length}`, color: '#1e293b' },
+    { label: '⚖️ 当前体重', value: latestWeight ? latestWeight.weight + 'kg' : '--', color: '#3b82f6' },
+    { label: '📚 词汇量', value: wordList.length, color: '#8b5cf6' },
+  ];
+
+  cards.forEach((c, i) => {
+    const x = 24 + i * ((W - 48) / 4);
+    const y = 90;
+    const cw = (W - 48) / 4 - 8;
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, x, y, cw, 70, 10);
+    ctx.fill();
+    ctx.fillStyle = c.color;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(String(c.value), x + 10, y + 35);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(c.label, x + 10, y + 55);
+  });
+
+  const summaries = [
+    { icon: '📋', label: '任务统计', text: `今日 ${todayTasks.length} 项，完成 ${completedCount} 项` },
+    { icon: '💼', label: '业务数据', text: `总 ${workList.length} 项，办结 ${workDone} 项` },
+    { icon: '📚', label: '学习进度', text: `词汇 ${wordList.length} 条，资讯 ${newsCount} 条` },
+    { icon: '😴', label: '睡眠记录', text: `共 ${sleepList.length} 条记录` },
+  ];
+
+  summaries.forEach((s, i) => {
+    const x = 24 + (i % 2) * ((W - 56) / 2);
+    const y = 180 + Math.floor(i / 2) * 90;
+    const sw = (W - 56) / 2 - 8;
+    ctx.fillStyle = '#fff';
+    roundRect(ctx, x, y, sw, 75, 10);
+    ctx.fill();
+    ctx.fillStyle = '#22b864';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(s.icon + ' ' + s.label, x + 14, y + 28);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(s.text, x + 14, y + 55);
+  });
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('由 野马工作台 v3.0 生成 · IndexedDB 本地存储', 24, H - 20);
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  roundRect(ctx, 0, 0, W, H, 12);
+  ctx.stroke();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function doCapture() {
+  const canvas = document.getElementById('boardCanvas');
+  if (!canvas) return;
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `workbuddy_dashboard_${todayStr()}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    closeModal();
+    toast('🖼️ 看板图片已下载');
+  });
+}
+
+/* ===== 粘贴导入系统（JSON文本 + 普通文本拆分） ===== */
+
+const PASTE_IMPORT_CONFIGS = {
+  industry_phone: {
+    title: '📋 手机硬件业务表 - 粘贴导入',
+    jsonType: 'industry_backup',
+    jsonLabel: '手机硬件业务表',
+    plainTextMode: false,
+    onImport: async (json) => {
+      const industry = json._industry || 'phone';
+      await StoreAsync.importIndustry(industry, json, 'merge');
+      toast(`✅ 已粘贴导入 ${industry === 'clothes' ? '穆斯林跨境服饰' : '手机硬件'} 业务表`);
+      reloadCurrentModule();
+    }
+  },
+  industry_clothes: {
+    title: '📋 穆斯林跨境服饰业务表 - 粘贴导入',
+    jsonType: 'industry_backup',
+    jsonLabel: '穆斯林跨境服饰业务表',
+    plainTextMode: false,
+    onImport: async (json) => {
+      const industry = json._industry || 'clothes';
+      await StoreAsync.importIndustry(industry, json, 'merge');
+      toast(`✅ 已粘贴导入 ${industry === 'clothes' ? '穆斯林跨境服饰' : '手机硬件'} 业务表`);
+      reloadCurrentModule();
+    }
+  },
+  daily_checkin: {
+    title: '📋 通用打卡表 - 粘贴导入',
+    jsonType: 'daily_checkin_backup',
+    jsonLabel: '通用打卡表',
+    plainTextMode: true,
+    plainTextHint: '每行一个待办任务，自动加入今日打卡清单。\n示例：\n完成手机芯片市场调研报告\n回复客户询盘 A2301\n整理供应商报价单',
+    plainTextFields: [{ key: 'text', label: '任务内容' }],
+    plainTextToJson: (lines) => ({
+      _type: 'daily_checkin_backup',
+      _isPlainText: true,
+      items: lines.map(text => ({ id: uid(), text, status: 'todo', date: todayStr(), industry: 'general', createdAt: new Date().toISOString() }))
+    }),
+    onImport: async (json) => {
+      if (json._isPlainText) {
+        const existing = await StoreAsync.getPlans('daily');
+        const ids = new Set(existing.map(i => i.id));
+        let added = 0;
+        (json.items || []).forEach(item => {
+          if (ids.has(item.id)) return;
+          ids.add(item.id);
+          existing.unshift(item);
+          added++;
+        });
+        await StoreAsync.setPlans('daily', existing);
+        toast(`✅ 已粘贴导入 ${added} 条打卡任务`);
+      } else {
+        if (json._type !== 'daily_checkin_backup') { toast('❌ JSON 类型不匹配'); return; }
+        const newData = { ...json.data, id: 'main', updatedAt: new Date().toISOString() };
+        await IDB.put('daily_checkin', newData);
+        toast('✅ 已粘贴导入通用打卡表');
+      }
+      reloadCurrentModule();
+    }
+  },
+  plans: {
+    title: '📋 计划任务 - 粘贴导入',
+    jsonType: 'plans_backup',
+    jsonLabel: '计划任务',
+    plainTextMode: true,
+    plainTextHint: '每行一个任务，支持「任务内容」或「任务内容 | 截止时间」格式。\n示例：\n完成季度销售报告\n客户跟进 | 18:00\n整理样品寄出记录',
+    plainTextFields: [
+      { key: 'text', label: '任务内容' },
+      { key: 'deadline', label: '截止时间(可选)' }
+    ],
+    plainTextToJson: (lines) => {
+      const items = lines.map(line => {
+        const parts = line.split(/[|｜]/).map(s => s.trim());
+        return {
+          id: uid(),
+          text: parts[0] || '',
+          deadline: parts[1] || '',
+          industry: 'general',
+          done: false,
+          createdAt: new Date().toISOString()
+        };
+      });
+      return {
+        _type: 'plans_backup',
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        items
+      };
+    },
+    onImport: async (json) => {
+      const existing = await StoreAsync.getPlans('daily');
+      const ids = new Set(existing.map(i => i.id));
+      let added = 0;
+      json.items.forEach(item => {
+        if (ids.has(item.id)) return;
+        ids.add(item.id);
+        existing.unshift(item);
+        added++;
+      });
+      await StoreAsync.setPlans('daily', existing);
+      toast(`✅ 已粘贴导入 ${added} 条计划任务`);
+      if (typeof renderDailyModule === 'function') renderDailyModule(document.getElementById('mainContent'));
+    }
+  },
+  work: {
+    title: '📋 业务台账 - 粘贴导入',
+    jsonType: 'work_backup',
+    jsonLabel: '业务台账',
+    plainTextMode: true,
+    plainTextHint: '每行一条台账记录，支持「客户 | 项目 | 跟进 | 样品」格式（至少填写一项）。\n示例：\n华为 | P60项目 | 等待样品确认 | 已寄出\n小米 | 供应链 | 跟进报价 | ',
+    plainTextFields: [
+      { key: 'customer', label: '客户' },
+      { key: 'project', label: '项目' },
+      { key: 'follow', label: '跟进' },
+      { key: 'sample', label: '样品' }
+    ],
+    plainTextToJson: (lines) => {
+      const items = lines.map(line => {
+        const parts = line.split(/[|｜]/).map(s => s.trim());
+        return {
+          id: uid(),
+          customer: parts[0] || '',
+          project: parts[1] || '',
+          follow: parts[2] || '',
+          sample: parts[3] || '',
+          done: false,
+          date: todayStr(),
+          industry: knowledgeIndustry
+        };
+      }).filter(i => i.customer || i.project || i.follow || i.sample);
+      return {
+        _type: 'work_backup',
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        items
+      };
+    },
+    onImport: async (json) => {
+      const existing = await StoreAsync.getWorkLog(knowledgeIndustry);
+      const ids = new Set(existing.map(i => i.id));
+      let added = 0;
+      json.items.forEach(item => {
+        if (ids.has(item.id)) return;
+        ids.add(item.id);
+        existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+        added++;
+      });
+      await StoreAsync.setWorkLog(knowledgeIndustry, existing);
+      toast(`✅ 已粘贴导入 ${added} 条业务台账`);
+      renderWorkList();
+    }
+  },
+  chain: {
+    title: '📋 产业链 - 粘贴导入',
+    jsonType: 'chain_backup',
+    jsonLabel: '产业链',
+    plainTextMode: true,
+    plainTextHint: '每行一个产业链节点，支持「环节 | 名称 | 描述」格式。\n环节可用：up(上游) / mid(中游) / down(下游)\n示例：\nup | 芯片供应商 | 高通、联发科\nmid | 代工厂 | 富士康、立讯精密\ndown | 海外客户 | 三星、苹果',
+    plainTextFields: [
+      { key: 'section', label: '环节(up/mid/down)' },
+      { key: 'name', label: '名称' },
+      { key: 'desc', label: '描述' }
+    ],
+    plainTextToJson: (lines) => {
+      const chain = { up: [], mid: [], down: [] };
+      const sectionMap = { 'up': 'up', '上游': 'up', 'mid': 'mid', '中游': 'mid', 'down': 'down', '下游': 'down' };
+      lines.forEach(line => {
+        const parts = line.split(/[|｜]/).map(s => s.trim());
+        const section = sectionMap[parts[0]] || 'mid';
+        if (!chain[section]) return;
+        chain[section].push({
+          id: uid(),
+          name: parts[1] || parts[0] || '',
+          desc: parts[2] || '',
+          industry: knowledgeIndustry
+        });
+      });
+      return {
+        _type: 'chain_backup',
+        _industry: knowledgeIndustry,
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        chain
+      };
+    },
+    onImport: async (json) => {
+      const local = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'chain');
+      const remote = json.chain || { up: [], mid: [], down: [] };
+      const merged = { up: [...(local.up||[])], mid: [...(local.mid||[])], down: [...(local.down||[])] };
+      ['up', 'mid', 'down'].forEach(k => {
+        const ids = new Set(merged[k].map(i => i.id));
+        (remote[k] || []).forEach(i => { if (!ids.has(i.id)) merged[k].unshift({ ...i, industry: knowledgeIndustry }); });
+      });
+      await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'chain', merged);
+      toast('✅ 已粘贴导入产业链');
+      renderChain();
+    }
+  },
+  news: {
+    title: '📋 行业资讯 - 粘贴导入',
+    jsonType: 'news_backup',
+    jsonLabel: '行业资讯',
+    plainTextMode: true,
+    plainTextHint: '两种粘贴方式：\n① JSON 文本：Python 程序生成的 .json 文件内容，复制后粘贴\n② 普通文本：每行一条资讯，支持「标题 | 标签 | 摘要」\n标签可选：供应链/合规认证/物流/新品动态/外贸行情（5个固定分类）\n示例：\n苹果供应链芯片短缺加剧 | 供应链\n新款旗舰手机发布 | 新品动态 | 苹果春季发布会推出3款新机',
+    plainTextFields: [
+      { key: 'title', label: '标题' },
+      { key: 'tag', label: '标签' },
+      { key: 'desc', label: '摘要' }
+    ],
+    plainTextToJson: (lines) => {
+      const TAG_POOL = ['供应链', '合规认证', '物流', '新品动态', '外贸行情', '市场动态', '海外政策'];
+      const items = lines.map(line => {
+        const parts = line.split(/[|｜]/).map(s => s.trim());
+        const title = parts[0] || '';
+        if (!title) return null;
+        let tag = parts[1] || '';
+        if (!TAG_POOL.includes(tag)) tag = '外贸行情';
+        return {
+          id: uid(),
+          title,
+          tag,
+          desc: parts[2] || '',
+          link: '',
+          date: todayStr(),
+          industry: knowledgeIndustry
+        };
+      }).filter(Boolean);
+      return {
+        _type: 'news_backup',
+        _industry: knowledgeIndustry,
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        items
+      };
+    },
+    onImport: async (json) => {
+      const existing = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'news');
+      const titles = new Set(existing.map(n => n.title));
+      let added = 0;
+      json.items.forEach(item => {
+        if (!item.title || titles.has(item.title.trim())) return;
+        titles.add(item.title.trim());
+        existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+        added++;
+      });
+      await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'news', existing);
+      toast(`✅ 已粘贴导入 ${added} 条资讯`);
+      if (typeof renderNews === 'function') renderNews();
+    }
+  },
+  study: {
+    title: '📋 学习打卡 - 粘贴导入',
+    jsonType: 'study_backup',
+    jsonLabel: '学习打卡',
+    plainTextMode: true,
+    plainTextHint: '每行一条学习记录，自动生成打卡条目。\n示例：\n学习了手机芯片架构\n阅读了跨境电商合规指南\n练习了外贸谈判英语',
+    plainTextFields: [{ key: 'content', label: '学习内容' }],
+    plainTextToJson: (lines) => {
+      const items = lines.map(text => ({
+        id: uid(),
+        content: text,
+        date: todayStr(),
+        industry: knowledgeIndustry
+      }));
+      return {
+        _type: 'study_backup',
+        _industry: knowledgeIndustry,
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        items
+      };
+    },
+    onImport: async (json) => {
+      const existing = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'study');
+      const ids = new Set(existing.map(i => i.id));
+      let added = 0;
+      json.items.forEach(item => {
+        if (ids.has(item.id)) return;
+        ids.add(item.id);
+        existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+        added++;
+      });
+      await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'study', existing);
+      toast(`✅ 已粘贴导入 ${added} 条学习打卡`);
+      if (typeof renderStudyList === 'function') renderStudyList();
+    }
+  },
+  docs: {
+    title: '📋 备忘文档 - 粘贴导入',
+    jsonType: 'docs_backup',
+    jsonLabel: '备忘文档',
+    plainTextMode: true,
+    plainTextHint: '每行一条文档，支持「标题 | 内容」格式。\n示例：\n供应商A沟通要点 | 交期45天，MOQ 1000pcs\n客户常见疑问 | 认证流程需要7个工作日',
+    plainTextFields: [
+      { key: 'title', label: '标题' },
+      { key: 'content', label: '内容(可选)' }
+    ],
+    plainTextToJson: (lines) => {
+      const items = lines.map(line => {
+        const parts = line.split(/[|｜]/).map(s => s.trim());
+        return {
+          id: uid(),
+          title: parts[0] || '',
+          content: parts[1] || '',
+          date: todayStr(),
+          industry: knowledgeIndustry
+        };
+      }).filter(i => i.title);
+      return {
+        _type: 'docs_backup',
+        _industry: knowledgeIndustry,
+        _exportTime: new Date().toISOString(),
+        _version: '3.0',
+        items
+      };
+    },
+    onImport: async (json) => {
+      const existing = await StoreAsync.getKnowledgeSection(knowledgeIndustry, 'docs');
+      const ids = new Set(existing.map(i => i.id));
+      let added = 0;
+      json.items.forEach(item => {
+        if (ids.has(item.id)) return;
+        ids.add(item.id);
+        existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+        added++;
+      });
+      await StoreAsync.setKnowledgeSection(knowledgeIndustry, 'docs', existing);
+      toast(`✅ 已粘贴导入 ${added} 条文档`);
+      if (typeof renderDocList === 'function') renderDocList();
+    }
+  },
+  data: {
+    title: '📋 全量数据 - 粘贴导入',
+    jsonType: '',
+    jsonLabel: '全量数据',
+    plainTextMode: false,
+    onImport: async (json) => {
+      if (!json.version) { toast('文件格式错误'); return; }
+      let imported = 0;
+      Object.values(Store.KEYS).forEach(key => {
+        if (json[key] !== undefined) { Store.set(key, json[key]); imported++; }
+      });
+      if (json._idb) {
+        for (const [store, value] of Object.entries(json._idb)) {
+          if (value) { await IDB.put(store, value); imported++; }
+        }
+      }
+      closeModal();
+      loadUserInfo();
+      const moduleKey = document.querySelector('[data-active="true"]')?.dataset.module || 'dashboard';
+      switchModule(moduleKey, document.getElementById('mobileTitle').textContent);
+      toast(`✅ 粘贴导入成功，共恢复 ${imported} 项数据`);
+    }
+  }
+};
+
+/* 打开粘贴导入弹窗（统一入口） */
+function openPasteImport(configKey) {
+  const cfg = PASTE_IMPORT_CONFIGS[configKey];
+  if (!cfg) { toast('未知导入配置'); return; }
+
+  showModal(cfg.title, `
+    <div class="space-y-3">
+      ${cfg.plainTextMode ? `
+      <div class="flex gap-1 border-b border-slate-200" style="overflow-x:auto">
+        <button id="pasteTabJson" class="paste-tab active" onclick="switchPasteTab('json')">📄 JSON 粘贴</button>
+        <button id="pasteTabPlain" class="paste-tab" onclick="switchPasteTab('plain')">✏️ 文本拆分</button>
+      </div>` : ''}
+      <div id="pasteJsonPanel">
+        <div class="text-sm text-slate-600 mb-2">粘贴 JSON 文本：</div>
+        <div class="bg-blue-50 border border-blue-100 rounded-lg p-2 text-xs text-blue-700 mb-2">
+          📱 手机端：WPS 打开 JSON 文件 → 全选复制 → 粘贴到下方输入框
+        </div>
+        <textarea id="pasteJsonInput" class="textarea-field" style="min-height:180px;font-family:monospace;font-size:13px" placeholder="在此粘贴 JSON 文本..."></textarea>
+        <div class="flex gap-2 mt-2">
+          <button onclick="clearPasteInput('json')" class="btn-ghost text-xs px-3">清空</button>
+          <button onclick="doPasteJsonImport('${configKey}')" class="btn-primary flex-1">解析并预览</button>
+        </div>
+        <div id="pasteJsonPreview" class="mt-3"></div>
+      </div>
+      ${cfg.plainTextMode ? `
+      <div id="pastePlainPanel" style="display:none">
+        <div class="text-sm text-slate-600 mb-2">${cfg.plainTextHint}</div>
+        <textarea id="pastePlainInput" class="textarea-field" style="min-height:180px;font-size:15px" placeholder="每行一条记录，自动按换行拆分..."></textarea>
+        <div class="text-xs text-slate-400 mt-1">💡 空行自动过滤，支持「|」或「｜」分隔多字段</div>
+        <div class="flex gap-2 mt-2">
+          <button onclick="clearPasteInput('plain')" class="btn-ghost text-xs px-3">清空</button>
+          <button onclick="doPastePlainSplit('${configKey}')" class="btn-primary flex-1">拆分并预览</button>
+        </div>
+        <div id="pastePlainPreview" class="mt-3"></div>
+      </div>` : ''}
+    </div>
+  `);
+}
+
+function switchPasteTab(tab) {
+  const jsonPanel = document.getElementById('pasteJsonPanel');
+  const plainPanel = document.getElementById('pastePlainPanel');
+  const tabJson = document.getElementById('pasteTabJson');
+  const tabPlain = document.getElementById('pasteTabPlain');
+  if (!jsonPanel) return;
+  if (tab === 'json') {
+    jsonPanel.style.display = '';
+    if (plainPanel) plainPanel.style.display = 'none';
+    if (tabJson) tabJson.classList.add('active');
+    if (tabPlain) tabPlain.classList.remove('active');
+  } else {
+    jsonPanel.style.display = 'none';
+    if (plainPanel) plainPanel.style.display = '';
+    if (tabJson) tabJson.classList.remove('active');
+    if (tabPlain) tabPlain.classList.add('active');
+  }
+}
+
+function clearPasteInput(type) {
+  if (type === 'json') {
+    const el = document.getElementById('pasteJsonInput');
+    if (el) { el.value = ''; const p = document.getElementById('pasteJsonPreview'); if (p) p.innerHTML = ''; }
+  } else {
+    const el = document.getElementById('pastePlainInput');
+    if (el) { el.value = ''; const p = document.getElementById('pastePlainPreview'); if (p) p.innerHTML = ''; }
+  }
+}
+
+async function doPasteJsonImport(configKey) {
+  const cfg = PASTE_IMPORT_CONFIGS[configKey];
+  const textarea = document.getElementById('pasteJsonInput');
+  const text = textarea.value.trim();
+  if (!text) { toast('请先粘贴 JSON 文本'); return; }
+
+  try {
+    const json = JSON.parse(text);
+    const previewEl = document.getElementById('pasteJsonPreview');
+    const count = _countJsonItems(json, cfg.jsonType);
+    const typeOk = !cfg.jsonType || json._type === cfg.jsonType || (configKey === 'data' && json.version);
+    let validationHtml = '';
+    if (!typeOk) {
+      validationHtml = `<div class="bg-amber-50 border border-amber-200 rounded-lg p-2 text-xs text-amber-700 mt-2">
+        ⚠️ JSON 类型为「${json._type || '未知'}」，当前模块期望「${cfg.jsonType || '全量数据'}」。请确认文件来源是否正确。
+      </div>`;
+    }
+    let html = `
+      <div class="${typeOk ? 'bg-green-50 border-green-200' : 'bg-amber-50 border-amber-200'} border rounded-lg p-3 text-sm">
+        <div class="font-semibold ${typeOk ? 'text-green-700' : 'text-amber-700'} mb-1">${typeOk ? '✅ JSON 解析成功' : '⚠️ JSON 类型不匹配'}</div>
+        <div class="text-slate-600 text-xs">类型：${json._type || '未知'} | ${count >= 0 ? '条数：' + count : ''}</div>
+      </div>
+      ${validationHtml}
+      <div class="flex gap-2 mt-3">
+        <button onclick="confirmPasteImport('${configKey}', 'json')" class="btn-primary flex-1">确认导入</button>
+      </div>
+    `;
+    previewEl.innerHTML = html;
+    previewEl.dataset.json = JSON.stringify(json);
+  } catch (err) {
+    const previewEl = document.getElementById('pasteJsonPreview');
+    previewEl.innerHTML = `
+      <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
+        <div class="font-semibold text-red-700 mb-1">❌ JSON 解析失败</div>
+        <div class="text-slate-600 text-xs">${escapeHtml(err.message)}</div>
+        <div class="text-xs text-slate-400 mt-2">💡 手机端建议：WPS 打开 JSON 文件 → 全选复制 → 粘贴到此处</div>
+      </div>
+    `;
+  }
+}
+
+function doPastePlainSplit(configKey) {
+  const cfg = PASTE_IMPORT_CONFIGS[configKey];
+  const textarea = document.getElementById('pastePlainInput');
+  const text = textarea.value;
+  if (!text || !text.trim()) { toast('请先粘贴文本'); return; }
+
+  const lines = text.split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l.length > 0);
+
+  if (lines.length === 0) { toast('未检测到有效内容'); return; }
+
+  let json;
+  try {
+    json = cfg.plainTextToJson(lines);
+  } catch (err) {
+    toast('拆分失败：' + err.message);
+    return;
+  }
+
+  const count = _countJsonItems(json, cfg.jsonType);
+  const previewEl = document.getElementById('pastePlainPreview');
+  const items = json.items || json.data?.planTask || [];
+
+  let tableHtml = '';
+  if (items.length > 0) {
+    const fields = cfg.plainTextFields || [];
+    const headers = fields.map(f => `<th class="text-left p-1 text-xs font-semibold text-slate-600">${f.label}</th>`).join('');
+    const maxShow = Math.min(items.length, 50);
+    const rows = items.slice(0, maxShow).map((item, idx) => {
+      const cells = fields.map(f => {
+        const val = item[f.key] || '';
+        return `<td class="p-1 text-xs text-slate-700 border-t border-slate-100">${escapeHtml(String(val))}</td>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    tableHtml = `<div class="overflow-x-auto mt-2 border border-slate-200 rounded-lg">
+      <table class="w-full border-collapse">
+        <thead><tr class="bg-slate-50">${headers}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+    if (items.length > maxShow) {
+      tableHtml += `<div class="text-xs text-slate-400 mt-1">仅预览前 ${maxShow} 条，共 ${items.length} 条</div>`;
+    }
+  }
+
+  previewEl.innerHTML = `
+    <div class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm">
+      <div class="font-semibold text-green-700 mb-1">✅ 拆分成功</div>
+      <div class="text-slate-600 text-xs">共识别 ${lines.length} 行 → 生成 ${count || lines.length} 条记录</div>
+    </div>
+    ${tableHtml}
+    <div class="flex gap-2 mt-3 flex-wrap">
+      <button onclick="editPlainTextSource()" class="btn-ghost text-xs flex-1 min-w-[100px]">✏️ 返回编辑原文本</button>
+      <button onclick="confirmPasteImport('${configKey}', 'plain')" class="btn-primary flex-1">确认导入</button>
+    </div>
+  `;
+  previewEl.dataset.json = JSON.stringify(json);
+  previewEl.dataset.originalText = text;
+}
+
+function editPlainTextSource() {
+  const previewEl = document.getElementById('pastePlainPreview');
+  const textarea = document.getElementById('pastePlainInput');
+  if (previewEl?.dataset.originalText && textarea) {
+    textarea.value = previewEl.dataset.originalText;
+    textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    textarea.focus();
+    previewEl.innerHTML = '';
+  }
+}
+
+async function confirmPasteImport(configKey, source) {
+  const cfg = PASTE_IMPORT_CONFIGS[configKey];
+  const previewEl = source === 'json'
+    ? document.getElementById('pasteJsonPreview')
+    : document.getElementById('pastePlainPreview');
+  const jsonStr = previewEl?.dataset.json;
+  if (!jsonStr) { toast('请先解析'); return; }
+
+  try {
+    const json = JSON.parse(jsonStr);
+    await cfg.onImport(json);
+    closeModal();
+  } catch (err) {
+    toast('导入失败：' + err.message);
+  }
+}
+
+function _countJsonItems(json, expectedType) {
+  if (json._type === 'industry_backup') {
+    let total = 0;
+    const d = json.data || {};
+    const k = d.knowledge || {};
+    if (k.chain) {
+      const c = k.chain;
+      total += (c.up?.length || 0) + (c.mid?.length || 0) + (c.down?.length || 0);
+    }
+    ['news', 'study', 'docs'].forEach(sec => {
+      if (Array.isArray(k[sec])) total += k[sec].length;
+    });
+    ['plans', 'workLog', 'vocab'].forEach(sec => {
+      if (Array.isArray(d[sec])) total += d[sec].length;
+    });
+    return total;
+  }
+  if (json._type === 'daily_checkin_backup') {
+    const d = json.data || {};
+    let total = 0;
+    if (Array.isArray(d.planTask)) total += d.planTask.length;
+    if (Array.isArray(d.mustDo)) total += d.mustDo.length;
+    if (Array.isArray(d.sleep)) total += d.sleep.length;
+    if (Array.isArray(d.weight)) total += d.weight.length;
+    return total || 1;
+  }
+  if (json._type === 'chain_backup' && json.chain) {
+    const c = json.chain;
+    return (c.up?.length || 0) + (c.mid?.length || 0) + (c.down?.length || 0);
+  }
+  if (Array.isArray(json.items)) return json.items.length;
+  if (json.data && !Array.isArray(json.data)) return 1;
+  return -1;
+}
+
+/* 业务台账独立导入导出（补齐缺失功能） */
+async function exportWorkJSON() {
+  const list = await StoreAsync.getWorkLog(knowledgeIndustry);
+  const json = {
+    _type: 'work_backup',
+    _industry: knowledgeIndustry,
+    _exportTime: new Date().toISOString(),
+    _version: '3.0',
+    items: list,
+  };
+  const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `workbuddy_work_${knowledgeIndustry}_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`📤 业务台账已导出 ${list.length} 条`);
+}
+
+function importWorkJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = async () => {
+    if (!input.files.length) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const json = JSON.parse(e.target.result);
+        if (json._type !== 'work_backup' || !Array.isArray(json.items)) { toast('❌ 文件格式不正确'); return; }
+        const existing = await StoreAsync.getWorkLog(knowledgeIndustry);
+        const ids = new Set(existing.map(i => i.id));
+        let added = 0;
+        json.items.forEach(item => {
+          if (ids.has(item.id)) return;
+          ids.add(item.id);
+          existing.unshift({ ...item, id: item.id || uid(), industry: knowledgeIndustry });
+          added++;
+        });
+        await StoreAsync.setWorkLog(knowledgeIndustry, existing);
+        toast(`✅ 已合并导入 ${added} 条业务台账`);
+        renderWorkList();
+      } catch (err) { toast('❌ 导入失败：' + err.message); }
+    };
+    reader.readAsText(input.files[0]);
+  };
+  input.click();
+}
+
+/* ===== 初始化 ===== */
+document.addEventListener('DOMContentLoaded', async () => {
+  /* 先等待 IndexedDB 初始化 + 自动迁移完成，再渲染业务模块 */
+  await IDB.init();
+  updateStorageStatus();
+  initNav();
+  loadUserInfo();
+  switchModule('dashboard', '工作台看板');
+
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const overlay = document.getElementById('sidebarOverlay');
+  if (sidebarToggle) sidebarToggle.addEventListener('click', openSidebarOnMobile);
+  if (overlay) overlay.addEventListener('click', closeSidebarOnMobile);
+});
+</script>
+</body>
+</html>

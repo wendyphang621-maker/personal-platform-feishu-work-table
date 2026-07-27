@@ -1,0 +1,13 @@
+*.log
+*.pyc
+__pycache__/
+*.egg-info/
+.DS_Store
+Thumbs.db
+资讯导出/**/*
+python_crawler/资讯导出/**/*
+python_crawler/logs/*.log
+github_pages/
+node_modules/
+.env
+*.env
